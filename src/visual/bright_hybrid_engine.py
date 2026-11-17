@@ -7,6 +7,7 @@ with crisp light typography, soft pastel topic islands, and organic semantic flo
 
 import json
 import os
+import shutil
 import subprocess
 try:
     from src.visual.scenarios import SCENARIO_DATA
@@ -419,18 +420,22 @@ def export_bright_scenarios(output_dir: str):
             f.write(svg_content)
         print(f"Generated Bright SVG: {svg_path}")
         
-        # Render PNG via Firefox headless
+        # Render PNG via Firefox headless (if available)
         html_wrapper = f"<!DOCTYPE html><html><body style='margin:0; background:#f8fafc;'>{svg_content}</body></html>"
-        html_path = os.path.join(output_dir, f"render_bright_{key}.html")
-        png_path = os.path.join(output_dir, f"bright_infographic_{key}.png")
+        html_path = os.path.abspath(os.path.join(output_dir, f"render_bright_{key}.html"))
+        png_path = os.path.abspath(os.path.join(output_dir, f"bright_infographic_{key}.png"))
         with open(html_path, "w", encoding="utf-8") as f:
             f.write(html_wrapper)
             
+        fx_profile_dir = "/tmp/fx_profile"
+        os.makedirs(fx_profile_dir, exist_ok=True)
+        firefox_bin = shutil.which("firefox") or "/usr/sbin/firefox"
+
         cmd = [
-            "/usr/sbin/firefox",
+            firefox_bin,
             "--headless",
             "--window-size", "1280,800",
-            "--profile", "/tmp/fx_profile",
+            "--profile", fx_profile_dir,
             "--screenshot", png_path,
             f"file://{html_path}"
         ]
