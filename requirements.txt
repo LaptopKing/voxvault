@@ -1,0 +1,10 @@
+# Plaud Replica: Ultra-lightweight dependencies (< 50MB RAM target)
+# Core extraction and visual synthesis run entirely on Python Standard Library.
+
+# System & Resource Profiling
+psutil>=5.9.0
+
+# Optional Audio Processing (for Track 2 advanced VAD & Opus decoding)
+# numpy>=1.24.0
+# soundfile>=0.12.0
+# scipy>=1.10.0

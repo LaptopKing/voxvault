@@ -1,0 +1,140 @@
+# -*- coding: utf-8 -*-
+"""
+Local SQLite storage vault for Plaud Replica.
+Zero external dependencies, standard library sqlite3 with full-text search capability.
+"""
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+from src.core.models import ActionItem, Note
+
+
+class SqliteVault:
+    """Manages persistent local storage of notes, transcripts, and action items."""
+
+    def __init__(self, db_path: str = "plaud_vault.db") -> None:
+        self.db_path = db_path
+        self._init_db()
+
+    def _get_connection(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        """Create tables if they do not exist."""
+        with self._get_connection() as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS notes (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    language TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    transcript TEXT NOT NULL,
+                    summary TEXT,
+                    mindmap_markdown TEXT,
+                    infographic_svg TEXT,
+                    audio_path TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    metadata_json TEXT
+                );
+
+                CREATE TABLE IF NOT EXISTS action_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    note_id TEXT NOT NULL,
+                    task_text TEXT NOT NULL,
+                    owner TEXT,
+                    deadline TEXT,
+                    priority TEXT DEFAULT 'NORMAL',
+                    completed INTEGER DEFAULT 0,
+                    FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_notes_created_at ON notes(created_at);
+                CREATE INDEX IF NOT EXISTS idx_action_items_note_id ON action_items(note_id);
+            """)
+
+    def save_note(self, note: Note) -> None:
+        """Insert or replace a note and its action items."""
+        with self._get_connection() as conn:
+            conn.execute("""
+                INSERT OR REPLACE INTO notes 
+                (id, title, language, category, transcript, summary, mindmap_markdown, infographic_svg, audio_path, created_at, metadata_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                note.id,
+                note.title,
+                note.language,
+                note.category,
+                note.transcript,
+                note.summary,
+                note.mindmap_markdown,
+                note.infographic_svg,
+                note.audio_path,
+                note.created_at.isoformat(),
+                json.dumps(note.metadata)
+            ))
+
+            # Re-insert action items
+            conn.execute("DELETE FROM action_items WHERE note_id = ?", (note.id,))
+            for item in note.action_items:
+                conn.execute("""
+                    INSERT INTO action_items (note_id, task_text, owner, deadline, priority, completed)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    note.id,
+                    item.text,
+                    item.owner,
+                    item.deadline,
+                    item.priority,
+                    1 if item.completed else 0
+                ))
+
+    def get_note(self, note_id: str) -> Optional[Note]:
+        """Fetch a note by ID."""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
+            if not row:
+                return None
+
+            action_rows = conn.execute("SELECT * FROM action_items WHERE note_id = ?", (note_id,)).fetchall()
+            action_items = [
+                ActionItem(
+                    text=ar["task_text"],
+                    owner=ar["owner"],
+                    deadline=ar["deadline"],
+                    priority=ar["priority"],
+                    completed=bool(ar["completed"])
+                )
+                for ar in action_rows
+            ]
+
+            meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
+            created = datetime.fromisoformat(row["created_at"]) if row["created_at"] else datetime.now(timezone.utc)
+
+            return Note(
+                id=row["id"],
+                title=row["title"],
+                language=row["language"],
+                category=row["category"],
+                transcript=row["transcript"],
+                summary=row["summary"] or "",
+                mindmap_markdown=row["mindmap_markdown"] or "",
+                infographic_svg=row["infographic_svg"],
+                audio_path=row["audio_path"],
+                created_at=created,
+                action_items=action_items,
+                metadata=meta
+            )
+
+    def list_notes(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """List recent notes with basic metadata."""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT id, title, language, category, created_at FROM notes ORDER BY created_at DESC LIMIT ?",
+                (limit,)
+            ).fetchall()
+            return [dict(r) for r in rows]

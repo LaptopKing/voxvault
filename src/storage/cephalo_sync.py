@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""
+Cephalo Second Brain integration for Plaud Replica.
+Syncs notes, reflections, and extracted commitments to /home/strider/Cephalo.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from src.core.models import Note
+
+
+class CephaloSync:
+    """Bridges Plaud Replica local vault with Cephalo cognitive coprocessor."""
+
+    def __init__(self, cephalo_root: str = "/home/strider/Cephalo") -> None:
+        self.cephalo_root = cephalo_root
+        self.cephalo_cli = shutil.which("cephalo") or "/usr/local/bin/cephalo"
+
+    def is_cephalo_available(self) -> bool:
+        """Checks if Cephalo directory is mounted."""
+        return os.path.exists(self.cephalo_root)
+
+    def record_to_cephalo_memory(self, content: str, category: str = "daily_reflection") -> bool:
+        """Invokes cephalo record CLI to store a memory or decision in vector memory."""
+        if not shutil.which("cephalo"):
+            return False
+        cmd = ["cephalo", "record", content, "--category", category, "--source", "plaud_replica"]
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            return res.returncode == 0
+        except Exception:
+            return False
+
+    def export_note_to_markdown(self, note: Note, target_dir: Optional[str] = None) -> str:
+        """Formats a Note into Cephalo-compatible Markdown file with YAML frontmatter."""
+        out_dir = target_dir or os.path.join(self.cephalo_root, "vault", "reflections")
+        os.makedirs(out_dir, exist_ok=True)
+        fname = f"{note.created_at.strftime('%Y-%m-%d')}_{note.id}.md"
+        out_path = os.path.join(out_dir, fname)
+
+        lines = [
+            "---",
+            f"id: \"{note.id}\"",
+            f"title: \"{note.title}\"",
+            f"language: \"{note.language}\"",
+            f"category: \"{note.category}\"",
+            f"created_at: \"{note.created_at.isoformat()}\"",
+            "source: \"plaud_replica\"",
+            "tags: [\"plaud\", \"audio_reflection\", \"offline_note\"]",
+            "---",
+            "",
+            f"# {note.title}",
+            "",
+            f"> 🎙️ **Category:** {note.category} | **Language:** {note.language.upper()} | **Date:** {note.created_at.strftime('%Y-%m-%d %H:%M')}",
+            "",
+            "## 📝 Transcript",
+            "",
+            note.transcript.strip(),
+            "",
+            "## 🎯 Action Items & Commitments",
+            ""
+        ]
+
+        if note.action_items:
+            for item in note.action_items:
+                dl = f" (Deadline: {item.deadline})" if item.deadline else ""
+                owner = f" [{item.owner}]" if item.owner else ""
+                lines.append(f"- [ ] **{item.text}**{owner}{dl}")
+        else:
+            lines.append("_No explicit action items detected._")
+
+        lines.extend([
+            "",
+            "## 🧠 Mindmap Markdown",
+            "",
+            "```markdown",
+            note.mindmap_markdown.strip(),
+            "```",
+            ""
+        ])
+
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+
+        return out_path

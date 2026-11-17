@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""Unit tests for Storage Vault and Cephalo Bridge."""
+
+import os
+import tempfile
+import unittest
+from datetime import datetime
+
+from src.core.models import ActionItem, Note
+from src.storage import SqliteVault, CephaloSync
+
+
+class TestStorageVault(unittest.TestCase):
+    def setUp(self):
+        self.tmp_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        self.db_path = self.tmp_file.name
+        self.tmp_file.close()
+        self.vault = SqliteVault(self.db_path)
+
+    def tearDown(self):
+        if os.path.exists(self.db_path):
+            os.remove(self.db_path)
+
+    def test_save_and_retrieve_note(self):
+        note = Note(
+            id="rec-001",
+            title="Sprint Planning & Architecture",
+            language="hu",
+            category="Értekezlet",
+            transcript="Fel kell építeni a modult péntekig.",
+            summary="Architekturális terv egyeztetés.",
+            mindmap_markdown="# Terv\n- Pont 1\n- Pont 2",
+            action_items=[
+                ActionItem(text="Modul építés", owner="Gábor", deadline="péntek", priority="CRITICAL")
+            ],
+            metadata={"source": "test"}
+        )
+        self.vault.save_note(note)
+
+        loaded = self.vault.get_note("rec-001")
+        self.assertIsNotNone(loaded)
+        self.assertEqual(loaded.title, "Sprint Planning & Architecture")
+        self.assertEqual(loaded.language, "hu")
+        self.assertEqual(len(loaded.action_items), 1)
+        self.assertEqual(loaded.action_items[0].owner, "Gábor")
+        self.assertEqual(loaded.action_items[0].priority, "CRITICAL")
+
+        notes_list = self.vault.list_notes()
+        self.assertEqual(len(notes_list), 1)
+        self.assertEqual(notes_list[0]["id"], "rec-001")
+
+    def test_cephalo_export_markdown(self):
+        tmp_dir = tempfile.mkdtemp()
+        sync = CephaloSync(cephalo_root=tmp_dir)
+        note = Note(
+            id="sync-01",
+            title="Daily Reflection",
+            language="en",
+            category="Solo Thinking",
+            transcript="Reflecting on edge memory constraints.",
+            action_items=[ActionItem(text="Benchmark 20kbps Opus")]
+        )
+        out_file = sync.export_note_to_markdown(note, target_dir=tmp_dir)
+        self.assertTrue(os.path.exists(out_file))
+        with open(out_file, "r", encoding="utf-8") as f:
+            content = f.read()
+            self.assertIn("Daily Reflection", content)
+            self.assertIn("Benchmark 20kbps Opus", content)
+            self.assertIn("plaud_replica", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
