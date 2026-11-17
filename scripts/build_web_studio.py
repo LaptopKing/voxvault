@@ -1,0 +1,880 @@
+# -*- coding: utf-8 -*-
+"""
+Build script to update web/index.html with:
+- 4 Specialized Templates (Client Meeting, Solo Loud Thinking, 1-on-1 Alignment, Sprint Planning).
+- Interactive inspection: zoom, pan, reset, copy SVG, export 2x Retina PNG.
+- Pre-rendered SVG matrix across all scenarios and templates.
+"""
+
+import json
+import os
+import re
+
+from src.visual.scenarios import SCENARIO_DATA
+from src.visual.templates import TemplateEngine, TemplateFactory
+
+
+def build_studio():
+    web_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+    index_path = os.path.join(web_dir, "index.html")
+
+    # Read existing markdowns
+    with open(index_path, "r", encoding="utf-8") as f:
+        old_content = f.read()
+
+    md_match = re.search(r'const MARKDOWNS = (\{.*?\});', old_content, re.DOTALL)
+    markdowns = json.loads(md_match.group(1)) if md_match else {}
+
+    # Render all combinations
+    templates = TemplateFactory.list_templates()
+    template_svgs = {}
+    default_templates = {}
+
+    for s_key, s_data in SCENARIO_DATA.items():
+        template_svgs[s_key] = {}
+        default_templates[s_key] = TemplateFactory.detect_template(s_data)
+        for t_key in templates:
+            svg = TemplateEngine.render(t_key, s_data)
+            template_svgs[s_key][t_key] = svg
+
+    template_svgs_json = json.dumps(template_svgs, ensure_ascii=False)
+    default_templates_json = json.dumps(default_templates, ensure_ascii=False)
+    markdowns_json = json.dumps(markdowns, ensure_ascii=False)
+
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cephalo Visual Studio — Specialized Bright Bento Infographic Suite</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {{
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --border-focus: #bfdbfe;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-coral: #f43f5e;
+      --accent-amber: #d97706;
+      --accent-green: #10b981;
+      --accent-indigo: #4f46e5;
+    }}
+
+    * {{
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }}
+
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }}
+
+    /* Top Navigation Header */
+    header {{
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      gap: 16px;
+    }}
+
+    .brand {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }}
+
+    .brand-badge {{
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }}
+
+    .brand-title {{
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }}
+
+    /* Controls Bar: Templates & Scenarios */
+    .nav-center {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }}
+
+    .section-label {{
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }}
+
+    .pill-group {{
+      display: flex;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }}
+
+    .pill-btn {{
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }}
+
+    .pill-btn:hover {{
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.7);
+    }}
+
+    .pill-btn.active {{
+      background: #ffffff;
+      color: #1d4ed8;
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }}
+
+    /* Template Specific Accents when Active */
+    .pill-btn.active.tmpl-client {{
+      color: #e11d48;
+      border-color: #fecdd3;
+    }}
+    .pill-btn.active.tmpl-loud {{
+      color: #d97706;
+      border-color: #fde68a;
+    }}
+    .pill-btn.active.tmpl-one {{
+      color: #059669;
+      border-color: #a7f3d0;
+    }}
+    .pill-btn.active.tmpl-sprint {{
+      color: #4f46e5;
+      border-color: #c7d2fe;
+    }}
+
+    /* Right Action Tools */
+    .top-actions {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }}
+
+    .view-switcher {{
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }}
+
+    .view-btn {{
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }}
+
+    .view-btn.active {{
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }}
+
+    .btn-action {{
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }}
+
+    .btn-action:hover {{
+      background: #f8fafc;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }}
+
+    .btn-action.primary {{
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #1d4ed8;
+      color: white;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }}
+
+    .btn-action.primary:hover {{
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }}
+
+    /* Main Viewport Container */
+    main {{
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      background: #f8fafc;
+    }}
+
+    /* 1. Infographic View with Zoom & Pan */
+    #infographic-view {{
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      background: radial-gradient(#e2e8f0 1.2px, transparent 1.2px) 0 0 / 28px 28px, #faf9f5;
+    }}
+
+    #infographic-view:active {{
+      cursor: grabbing;
+    }}
+
+    .canvas-stage {{
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      transition: transform 0.05s ease-out;
+      width: 1280px;
+      height: 800px;
+      margin-left: -640px;
+      margin-top: -400px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #ffffff;
+    }}
+
+    .canvas-stage svg {{
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }}
+
+    /* Floating Zoom Controls Bar */
+    .floating-zoom-bar {{
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 15;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }}
+
+    .zoom-btn {{
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }}
+
+    .zoom-btn:hover {{
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }}
+
+    .zoom-level-text {{
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      min-width: 44px;
+      text-align: center;
+    }}
+
+    .zoom-reset-btn {{
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #475569;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+
+    .zoom-reset-btn:hover {{
+      background: #ffffff;
+      color: #0f172a;
+    }}
+
+    /* Floating Template Badge Indicator */
+    .floating-template-indicator {{
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #0f172a;
+      z-index: 15;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      pointer-events: none;
+    }}
+
+    .indicator-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }}
+
+    /* 2. D3 Mind Map Tree View */
+    #mindmap-tree-view {{
+      flex: 1;
+      height: 100%;
+      position: relative;
+      display: none;
+      background: radial-gradient(#e2e8f0 1.2px, transparent 1.2px) 0 0 / 28px 28px, #f8fafc;
+      overflow: hidden;
+    }}
+
+    svg.d3-tree-svg {{
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }}
+
+    svg.d3-tree-svg:active {{
+      cursor: grabbing;
+    }}
+
+    .tree-link {{
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke 0.25s, stroke-width 0.25s;
+    }}
+
+    .tree-node {{
+      cursor: pointer;
+      user-select: none;
+    }}
+
+    .tree-node:hover rect {{
+      filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.12));
+    }}
+
+    /* Toast Notification */
+    #toast {{
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+      pointer-events: none;
+    }}
+
+    #toast.show {{
+      transform: translateX(-50%) translateY(0);
+    }}
+  </style>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">Cephalo</div>
+      <div class="brand-title">Visual Synthesis Studio</div>
+    </div>
+
+    <!-- Center Nav: Templates & Scenarios -->
+    <div class="nav-center">
+      <!-- Specialized Templates Switcher -->
+      <span class="section-label">Template:</span>
+      <div class="pill-group" id="template-tabs">
+        <button class="pill-btn tmpl-client active" onclick="switchTemplate('client_meeting')">
+          <span>🤝 Client Meeting</span>
+        </button>
+        <button class="pill-btn tmpl-loud" onclick="switchTemplate('loud_thinking')">
+          <span>💡 Solo Loud Thinking</span>
+        </button>
+        <button class="pill-btn tmpl-one" onclick="switchTemplate('one_on_one')">
+          <span>👥 1-on-1 Alignment</span>
+        </button>
+        <button class="pill-btn tmpl-sprint" onclick="switchTemplate('sprint_planning')">
+          <span>⚡ Sprint Planning</span>
+        </button>
+      </div>
+
+      <!-- Scenarios Switcher -->
+      <span class="section-label" style="margin-left: 8px;">Scenario:</span>
+      <div class="pill-group" id="scenario-tabs">
+        <button class="pill-btn active" onclick="switchScenario('hu_phone_call')">🇭🇺 Telefonbeszélgetés</button>
+        <button class="pill-btn" onclick="switchScenario('hu_loud_thinking')">🇭🇺 Hangos Gondolkodás</button>
+        <button class="pill-btn" onclick="switchScenario('en_meeting')">🇬🇧 Architecture Sync</button>
+        <button class="pill-btn" onclick="switchScenario('de_brainstorm')">🇩🇪 Edge KI Brainstorming</button>
+        <button class="pill-btn" onclick="switchScenario('es_search')">🇪🇸 Búsqueda Offline</button>
+      </div>
+    </div>
+
+    <!-- Right Actions & View Modes -->
+    <div class="top-actions">
+      <div class="view-switcher">
+        <button id="btn-mode-infographic" class="view-btn active" onclick="switchMode('infographic')">☀️ Infographic</button>
+        <button id="btn-mode-tree" class="view-btn" onclick="switchMode('tree')">🌳 Plaud Tree</button>
+      </div>
+
+      <button class="btn-action primary" onclick="downloadPNG()">
+        <span>📥 Download 2x PNG</span>
+      </button>
+
+      <button class="btn-action" onclick="downloadSVG()">
+        <span>📄 Download SVG</span>
+      </button>
+
+      <button class="btn-action" onclick="copySVG()">
+        <span>📋 Copy SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Viewports -->
+  <main>
+    <!-- 1. Executive Infographic View with Interactive Zoom & Pan -->
+    <div id="infographic-view">
+      <!-- Floating Template Badge -->
+      <div class="floating-template-indicator" id="template-indicator">
+        <span class="indicator-dot" id="template-dot" style="background:#e11d48;"></span>
+        <span id="template-desc">Template: <strong>Client Meeting & Non-Negotiables</strong></span>
+      </div>
+
+      <!-- Interactive Canvas Stage -->
+      <div class="canvas-stage" id="canvas-stage">
+        <!-- SVG Injected Dynamically -->
+      </div>
+
+      <!-- Floating Zoom Controls -->
+      <div class="floating-zoom-bar">
+        <button class="zoom-btn" onclick="zoomStep(-0.15)">−</button>
+        <span class="zoom-level-text" id="zoom-text">100%</span>
+        <button class="zoom-btn" onclick="zoomStep(0.15)">+</button>
+        <button class="zoom-reset-btn" onclick="resetZoomAndPan()">Fit Screen</button>
+      </div>
+    </div>
+
+    <!-- 2. Classic Plaud D3 Tree View -->
+    <div id="mindmap-tree-view">
+      <svg class="d3-tree-svg" id="d3-svg"></svg>
+    </div>
+  </main>
+
+  <div id="toast">SVG a vágólapra másolva!</div>
+
+  <!-- Injected Precomputed Datasets -->
+  <script>
+    const TEMPLATE_SVGS = {template_svgs_json};
+    const DEFAULT_TEMPLATES = {default_templates_json};
+    const MARKDOWNS = {markdowns_json};
+
+    const TEMPLATE_META = {{
+      "client_meeting": {{
+        name: "Client Meeting & Non-Negotiables",
+        dotColor: "#e11d48",
+        desc: "Kliens nem-alkuképes elvárások, döntési konszenzus és felelősök határidőkkel."
+      }},
+      "loud_thinking": {{
+        name: "Solo Loud Thinking & Epiphany Hub",
+        dotColor: "#d97706",
+        desc: "38% Fő felismerés hub, kognitív dilemmák, trade-offs mátrix és számozott kísérletek."
+      }},
+      "one_on_one": {{
+        name: "1-on-1 Feedback & Alignment",
+        dotColor: "#059669",
+        desc: "Közös északi csillag, erősségek elismerése, coaching és kölcsönös vállalások."
+      }},
+      "sprint_planning": {{
+        name: "Sprint Planning & Technical Sync",
+        dotColor: "#4f46e5",
+        desc: "Sprint cél, feladat story pointok, technikai adósság és blokkolók mitigációval."
+      }}
+    }};
+
+    let currentScenario = 'hu_phone_call';
+    let currentTemplate = 'client_meeting';
+    let currentMode = 'infographic';
+
+    // Pan & Zoom State
+    let zoomLevel = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function init() {{
+      setupPanAndZoom();
+      // Auto-fit initial scale to viewport
+      fitToScreen();
+      renderCurrentView();
+    }}
+
+    function switchTemplate(templateKey) {{
+      currentTemplate = templateKey;
+      document.querySelectorAll('#template-tabs .pill-btn').forEach(b => {{
+        b.classList.remove('active');
+        if (b.getAttribute('onclick').includes(templateKey)) {{
+          b.classList.add('active');
+        }}
+      }});
+      updateTemplateIndicator();
+      renderCurrentView();
+    }}
+
+    function switchScenario(scenarioKey) {{
+      currentScenario = scenarioKey;
+      document.querySelectorAll('#scenario-tabs .pill-btn').forEach(b => {{
+        b.classList.remove('active');
+        if (b.getAttribute('onclick').includes(scenarioKey)) {{
+          b.classList.add('active');
+        }}
+      }});
+      
+      // Auto-switch to recommended template for this scenario if user hasn't explicitly locked it
+      if (DEFAULT_TEMPLATES[scenarioKey]) {{
+        switchTemplate(DEFAULT_TEMPLATES[scenarioKey]);
+      }} else {{
+        renderCurrentView();
+      }}
+    }}
+
+    function switchMode(mode) {{
+      currentMode = mode;
+      const bInfo = document.getElementById('btn-mode-infographic');
+      const bTree = document.getElementById('btn-mode-tree');
+      const infoView = document.getElementById('infographic-view');
+      const treeView = document.getElementById('mindmap-tree-view');
+
+      bInfo.classList.remove('active');
+      bTree.classList.remove('active');
+
+      if (mode === 'infographic') {{
+        bInfo.classList.add('active');
+        infoView.style.display = 'block';
+        treeView.style.display = 'none';
+      }} else {{
+        bTree.classList.add('active');
+        infoView.style.display = 'none';
+        treeView.style.display = 'block';
+        renderD3Tree(MARKDOWNS[currentScenario]);
+      }}
+      renderCurrentView();
+    }}
+
+    function updateTemplateIndicator() {{
+      const meta = TEMPLATE_META[currentTemplate] || {{ name: currentTemplate, dotColor: "#2563eb", desc: "" }};
+      document.getElementById('template-dot').style.background = meta.dotColor;
+      document.getElementById('template-desc').innerHTML = `Template: <strong>${{meta.name}}</strong> • <span style="color:#64748b">${{meta.desc}}</span>`;
+    }}
+
+    function getCurrentSVG() {{
+      if (TEMPLATE_SVGS[currentScenario] && TEMPLATE_SVGS[currentScenario][currentTemplate]) {{
+        return TEMPLATE_SVGS[currentScenario][currentTemplate];
+      }}
+      // Fallback
+      return TEMPLATE_SVGS['hu_phone_call']['client_meeting'];
+    }}
+
+    function renderCurrentView() {{
+      if (currentMode === 'infographic') {{
+        const stage = document.getElementById('canvas-stage');
+        stage.innerHTML = getCurrentSVG();
+      }} else {{
+        renderD3Tree(MARKDOWNS[currentScenario]);
+      }}
+    }}
+
+    /* Pan & Zoom Mechanics */
+    function applyTransform() {{
+      const stage = document.getElementById('canvas-stage');
+      stage.style.transform = `translate(${{panX}}px, ${{panY}}px) scale(${{zoomLevel}})`;
+      document.getElementById('zoom-text').textContent = `${{Math.round(zoomLevel * 100)}}%`;
+    }}
+
+    function zoomStep(delta) {{
+      zoomLevel = Math.max(0.4, Math.min(2.5, zoomLevel + delta));
+      applyTransform();
+    }}
+
+    function fitToScreen() {{
+      const container = document.getElementById('infographic-view');
+      const cw = container.clientWidth || 1280;
+      const ch = container.clientHeight || 800;
+      const scaleW = (cw - 64) / 1280;
+      const scaleH = (ch - 64) / 800;
+      zoomLevel = Math.min(1.0, Math.min(scaleW, scaleH));
+      panX = 0;
+      panY = 0;
+      applyTransform();
+    }}
+
+    function resetZoomAndPan() {{
+      fitToScreen();
+    }}
+
+    function setupPanAndZoom() {{
+      const container = document.getElementById('infographic-view');
+
+      container.addEventListener('wheel', (e) => {{
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoomLevel = Math.max(0.4, Math.min(2.5, zoomLevel + delta));
+        applyTransform();
+      }}, {{ passive: false }});
+
+      container.addEventListener('mousedown', (e) => {{
+        // Only drag with primary mouse button and not on controls
+        if (e.button !== 0 || e.target.closest('.floating-zoom-bar')) return;
+        isDragging = true;
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+      }});
+
+      window.addEventListener('mousemove', (e) => {{
+        if (!isDragging) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        applyTransform();
+      }});
+
+      window.addEventListener('mouseup', () => {{
+        isDragging = false;
+      }});
+    }}
+
+    /* Export Functions */
+    function downloadPNG() {{
+      const svgData = getCurrentSVG();
+      const svgBlob = new Blob([svgData], {{ type: 'image/svg+xml;charset=utf-8' }});
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = function() {{
+        const canvas = document.createElement('canvas');
+        canvas.width = 2560; // 2x Crisp Retina
+        canvas.height = 1600;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `infographic_${{currentScenario}}_${{currentTemplate}}.png`;
+        link.href = pngUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }};
+      img.src = url;
+    }}
+
+    function downloadSVG() {{
+      const svgData = getCurrentSVG();
+      const blob = new Blob([svgData], {{ type: 'image/svg+xml;charset=utf-8' }});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `infographic_${{currentScenario}}_${{currentTemplate}}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }}
+
+    function copySVG() {{
+      const svgData = getCurrentSVG();
+      navigator.clipboard.writeText(svgData).then(() => {{
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      }});
+    }}
+
+    /* D3 Mind Map Tree View */
+    function parseMarkdownToTree(mdText) {{
+      const lines = mdText.split('\\n').filter(l => l.trim().length > 0);
+      const root = {{ name: "Plaud Core", children: [] }};
+      const stack = [root];
+
+      for (const line of lines) {{
+        const match = line.match(/^(\\s*)(?:-|\\*|\\d+\\.)\\s+(.+)$/);
+        if (!match) continue;
+
+        const indent = match[1].length;
+        const name = match[2].replace(/\\*\\*/g, '').trim();
+        const level = Math.floor(indent / 2) + 1;
+        const node = {{ name, children: [] }};
+
+        while (stack.length > level) {{
+          stack.pop();
+        }}
+
+        const parent = stack[stack.length - 1];
+        if (!parent.children) parent.children = [];
+        parent.children.push(node);
+        stack.push(node);
+      }}
+
+      return root;
+    }}
+
+    function renderD3Tree(mdText) {{
+      const treeData = parseMarkdownToTree(mdText);
+      const svg = d3.select("#d3-svg");
+      svg.selectAll("*").remove();
+
+      const width = document.getElementById('mindmap-tree-view').clientWidth || 1200;
+      const height = document.getElementById('mindmap-tree-view').clientHeight || 800;
+
+      const g = svg.append("g");
+
+      const zoom = d3.zoom()
+        .scaleExtent([0.3, 2.5])
+        .on("zoom", (event) => g.attr("transform", event.transform));
+      svg.call(zoom);
+
+      const treeLayout = d3.tree().nodeSize([48, 220]);
+      const root = d3.hierarchy(treeData);
+      treeLayout(root);
+
+      const colorScale = d3.scaleOrdinal()
+        .domain([0, 1, 2, 3])
+        .range(["#2563eb", "#f43f5e", "#0284c7", "#d97706", "#16a34a"]);
+
+      // Links
+      g.selectAll(".tree-link")
+        .data(root.links())
+        .enter()
+        .append("path")
+        .attr("class", "tree-link")
+        .attr("d", d3.linkHorizontal().x(d => d.y).y(d => d.x))
+        .attr("stroke", d => colorScale(d.target.depth))
+        .attr("stroke-width", d => Math.max(1.8, 3.5 - d.target.depth * 0.6))
+        .attr("stroke-opacity", 0.7);
+
+      // Nodes
+      const node = g.selectAll(".tree-node")
+        .data(root.descendants())
+        .enter()
+        .append("g")
+        .attr("class", "tree-node")
+        .attr("transform", d => `translate(${{d.y}},${{d.x}})`);
+
+      node.append("rect")
+        .attr("rx", 8)
+        .attr("ry", 8)
+        .attr("y", -14)
+        .attr("x", -6)
+        .attr("height", 28)
+        .attr("width", d => Math.min(240, d.data.name.length * 8 + 24))
+        .attr("fill", d => d.depth === 0 ? "#eff6ff" : "#ffffff")
+        .attr("stroke", d => colorScale(d.depth))
+        .attr("stroke-width", d => d.depth === 0 ? 2 : 1.2);
+
+      node.append("text")
+        .attr("x", 6)
+        .attr("y", 4)
+        .attr("fill", "#0f172a")
+        .attr("font-size", d => d.depth === 0 ? "13px" : "11.5px")
+        .attr("font-weight", d => d.depth === 0 ? "800" : "600")
+        .text(d => d.data.name.length > 28 ? d.data.name.substring(0, 26) + "…" : d.data.name);
+
+      svg.call(zoom.transform, d3.zoomIdentity.translate(140, height / 2).scale(0.85));
+    }}
+
+    window.onload = init;
+  </script>
+</body>
+</html>
+"""
+    with open(index_path, "w", encoding="utf-8") as f:
+        f.write(html_content)
+    print(f"Successfully generated updated web studio at {index_path} ({len(html_content)} bytes)")
+
+
+if __name__ == "__main__":
+    build_studio()

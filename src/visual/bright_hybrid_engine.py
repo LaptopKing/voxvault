@@ -16,6 +16,16 @@ except ImportError:
 
 class BrightInfographicEngine:
     @staticmethod
+    def render_template(template_name: str, data_or_key: Any) -> str:
+        """Renders an infographic SVG using the specialized template system."""
+        from src.visual.templates import TemplateEngine
+        if isinstance(data_or_key, str):
+            data = SCENARIO_DATA.get(data_or_key, SCENARIO_DATA.get("hu_phone_call", {}))
+        else:
+            data = data_or_key
+        return TemplateEngine.render(template_name, data)
+
+    @staticmethod
     def render_bright_scenario_svg(scenario_key: str) -> str:
         data = SCENARIO_DATA.get(scenario_key, SCENARIO_DATA["hu_phone_call"])
         width = 1280

@@ -16,6 +16,7 @@ from src.core.algorithmic_extractor import AlgorithmicPipeline, extract_summary
 from src.core.models import ActionItem, Note
 from src.visual.bright_hybrid_engine import BrightInfographicEngine, export_bright_scenarios
 from src.visual.scenarios import SCENARIO_DATA
+from src.visual.templates import TemplateEngine, TemplateFactory
 
 
 def handle_extract(args: argparse.Namespace) -> None:
@@ -59,10 +60,21 @@ def handle_visualize(args: argparse.Namespace) -> None:
     """Generate SVG infographic for a given scenario or export all scenarios."""
     out_dir = args.output or os.path.join(os.getcwd(), "output", "visual")
     os.makedirs(out_dir, exist_ok=True)
+    template_choice = getattr(args, "template", "auto")
 
     if args.all:
-        print(f"Exporting all {len(SCENARIO_DATA)} scenarios to {out_dir}...")
-        export_bright_scenarios(out_dir)
+        print(f"Exporting all {len(SCENARIO_DATA)} scenarios to {out_dir} with template '{template_choice}'...")
+        for key, s_data in SCENARIO_DATA.items():
+            svg = TemplateEngine.render(template_choice, s_data)
+            t_name = template_choice if template_choice != "auto" else TemplateFactory.detect_template(s_data)
+            svg_path = os.path.join(out_dir, f"infographic_{key}_{t_name}.svg")
+            TemplateEngine.export_svg(svg, svg_path)
+            print(f"  ✓ SVG: {svg_path}")
+            if getattr(args, "png", False):
+                png_path = os.path.join(out_dir, f"infographic_{key}_{t_name}.png")
+                res = TemplateEngine.export_png(svg, png_path)
+                if res:
+                    print(f"    ✓ PNG: {png_path}")
         print("Done!")
         return
 
@@ -71,11 +83,18 @@ def handle_visualize(args: argparse.Namespace) -> None:
         print(f"Error: Unknown scenario '{scenario_key}'. Available: {list(SCENARIO_DATA.keys())}")
         sys.exit(1)
 
-    svg = BrightInfographicEngine.render_bright_scenario_svg(scenario_key)
+    data = SCENARIO_DATA[scenario_key]
+    svg = TemplateEngine.render(template_choice, data)
+    t_name = template_choice if template_choice != "auto" else TemplateFactory.detect_template(data)
     out_path = os.path.join(out_dir, f"infographic_{scenario_key}.svg")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(svg)
-    print(f"Generated Bright Infographic SVG: {out_path} ({len(svg)} bytes)")
+    TemplateEngine.export_svg(svg, out_path)
+    print(f"Generated Bright Infographic SVG ({t_name}): {out_path} ({len(svg)} bytes)")
+
+    if getattr(args, "png", False):
+        png_path = os.path.join(out_dir, f"infographic_{scenario_key}.png")
+        res = TemplateEngine.export_png(svg, png_path)
+        if res:
+            print(f"Generated Headless PNG ({t_name}): {png_path}")
 
 
 def handle_benchmark(args: argparse.Namespace) -> None:
@@ -124,12 +143,92 @@ def handle_serve(args: argparse.Namespace) -> None:
             print("\nShutting down server.")
 
 
+def handle_ingest_audio(args: argparse.Namespace) -> None:
+    """Ingest an audio file through VAD, Opus buffer, and STT."""
+    from src.audio.pipeline import AudioIngestionPipeline
+
+    if not os.path.exists(args.input):
+        print(f"Error: Audio file not found at '{args.input}'", file=sys.stderr)
+        sys.exit(1)
+
+    if not args.json:
+        print(f"🎙️ Ingesting audio: {args.input}")
+    pipeline = AudioIngestionPipeline(silence_threshold_sec=args.silence_sec)
+    transcript = pipeline.ingest_file(
+        audio_path=args.input,
+        language=args.lang,
+        output_opus_path=args.output_opus
+    )
+
+    if args.json:
+        data = {
+            "id": transcript.id,
+            "language": transcript.language,
+            "duration_sec": transcript.duration_sec,
+            "text": transcript.text,
+            "segments": [
+                {
+                    "speaker": s.speaker,
+                    "text": s.text,
+                    "start_sec": s.start_sec,
+                    "end_sec": s.end_sec,
+                    "confidence": s.confidence
+                }
+                for s in transcript.segments
+            ],
+            "audio_file_path": transcript.audio_file_path
+        }
+        if args.extract:
+            extractor = AlgorithmicPipeline()
+            actions = extractor.extract_action_items(transcript.text, transcript.language)
+            keywords = extractor.extract_keywords(transcript.text, transcript.language)
+            mindmap = extractor.generate_mindmap_markdown(transcript.id, transcript.text, transcript.language)
+            data["extraction"] = {
+                "action_items": actions,
+                "keywords": keywords,
+                "mindmap_markdown": mindmap
+            }
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return
+
+    print(f"\n✅ Transcription Completed [{transcript.language.upper()}] (Duration: {transcript.duration_sec:.1f}s)")
+    if transcript.audio_file_path:
+        print(f"📦 Compressed Opus saved to: {transcript.audio_file_path}")
+    print(f"\n📝 Transcript:\n{transcript.text}")
+
+    if transcript.segments:
+        print(f"\n🗣️ Utterances ({len(transcript.segments)}):")
+        for seg in transcript.segments:
+            print(f"  [{seg.start_sec:.1f}s - {seg.end_sec:.1f}s] {seg.speaker}: {seg.text}")
+
+    if args.extract:
+        extractor = AlgorithmicPipeline()
+        actions = extractor.extract_action_items(transcript.text, transcript.language)
+        keywords = extractor.extract_keywords(transcript.text, transcript.language)
+        mindmap = extractor.generate_mindmap_markdown(transcript.id, transcript.text, transcript.language)
+        print(f"\n🔑 Top Keywords: {', '.join(keywords)}")
+        print(f"\n🎯 Action Items ({len(actions)}):")
+        for i, a in enumerate(actions, 1):
+            print(f"  {i}. {a}")
+        print("\n🧠 Mindmap Markdown:")
+        print(mindmap)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="plaud",
         description="Plaud Replica: Lightweight, privacy-first local reflection and audio synthesis engine."
     )
     subparsers = parser.add_subparsers(dest="command", help="Available subcommands")
+
+    # ingest-audio
+    p_ingest = subparsers.add_parser("ingest-audio", help="Ingest audio file through VAD, Opus buffer, and STT")
+    p_ingest.add_argument("input", help="Audio file path (WAV, MP3, Opus, Ogg, M4A, etc.)")
+    p_ingest.add_argument("--lang", "-l", choices=["hu", "en", "de", "es"], default=None, help="Language code hint")
+    p_ingest.add_argument("--silence-sec", "-s", type=float, default=5.0, help="VAD silence trigger threshold in seconds")
+    p_ingest.add_argument("--output-opus", "-o", default=None, help="Optional output path to save 20kbps Opus compressed audio")
+    p_ingest.add_argument("--json", action="store_true", help="Output transcript as JSON")
+    p_ingest.add_argument("--extract", "-e", action="store_true", help="Automatically run AlgorithmicPipeline extraction on the resulting transcript")
 
     # extract
     p_extract = subparsers.add_parser("extract", help="Extract action items and mindmap from text/transcript")
@@ -141,8 +240,10 @@ def main() -> None:
     # visualize
     p_vis = subparsers.add_parser("visualize", help="Generate SVG infographics from scenarios")
     p_vis.add_argument("--scenario", "-s", default="hu_phone_call", help="Scenario key")
+    p_vis.add_argument("--template", "-t", choices=["client_meeting", "loud_thinking", "one_on_one", "sprint_planning", "auto"], default="auto", help="Template specialization (client_meeting, loud_thinking, one_on_one, sprint_planning, auto)")
     p_vis.add_argument("--all", "-a", action="store_true", help="Export all scenarios")
     p_vis.add_argument("--output", "-o", default=None, help="Output directory")
+    p_vis.add_argument("--png", action="store_true", help="Also export headless PNG screenshot")
 
     # benchmark
     subparsers.add_parser("benchmark", help="Run multilingual extraction accuracy & latency benchmark")
@@ -156,7 +257,9 @@ def main() -> None:
         parser.print_help()
         sys.exit(0)
 
-    if args.command == "extract":
+    if args.command == "ingest-audio":
+        handle_ingest_audio(args)
+    elif args.command == "extract":
         handle_extract(args)
     elif args.command == "visualize":
         handle_visualize(args)

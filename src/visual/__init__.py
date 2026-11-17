@@ -10,6 +10,16 @@ from src.visual.svg_utils import (
     render_pill,
     render_avatar,
 )
+from src.visual.templates import (
+    BaseInfographicTemplate,
+    ClientMeetingTemplate,
+    LoudThinkingTemplate,
+    OneOnOneTemplate,
+    SprintPlanningTemplate,
+    TemplateFactory,
+    TemplateEngine,
+    escape_xml,
+)
 
 __all__ = [
     "BrightInfographicEngine",
@@ -20,4 +30,12 @@ __all__ = [
     "render_cubic_conduit",
     "render_pill",
     "render_avatar",
+    "BaseInfographicTemplate",
+    "ClientMeetingTemplate",
+    "LoudThinkingTemplate",
+    "OneOnOneTemplate",
+    "SprintPlanningTemplate",
+    "TemplateFactory",
+    "TemplateEngine",
+    "escape_xml",
 ]
