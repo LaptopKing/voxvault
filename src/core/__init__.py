@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Core data models and algorithmic extraction engine for Plaud Replica."""
+"""Core data models and algorithmic extraction engine for VoxVault."""
 
 from src.core.models import (
     ActionItem,

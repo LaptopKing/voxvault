@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Plaud Replica Command Line Interface.
+VoxVault Command Line Interface.
 Zero external CLI dependencies (pure argparse), fast startup (< 30ms).
 """
 
@@ -103,7 +103,7 @@ def handle_benchmark(args: argparse.Namespace) -> None:
 
     pipeline = AlgorithmicPipeline()
     print("=" * 70)
-    print("🚀 PLAUD REPLICA ALGORITHMIC BENCHMARK (ZERO-LLM, <2ms LATENCY)")
+    print("🚀 VOXVAULT ALGORITHMIC BENCHMARK (ZERO-LLM, <2ms LATENCY)")
     print("=" * 70)
 
     total_accuracy = 0.0
@@ -216,8 +216,8 @@ def handle_ingest_audio(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        prog="plaud",
-        description="Plaud Replica: Lightweight, privacy-first local reflection and audio synthesis engine."
+        prog="voxvault",
+        description="VoxVault: Lightweight, privacy-first local reflection and audio synthesis engine."
     )
     subparsers = parser.add_subparsers(dest="command", help="Available subcommands")
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Core domain data models for Plaud Replica.
+Core domain data models for VoxVault.
 Strict type boundaries, minimal indirection, and standard library dataclasses.
 """
 

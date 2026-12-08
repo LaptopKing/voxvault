@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Specialized Infographic Templates Package for Plaud Replica."""
+"""Specialized Infographic Templates Package for VoxVault."""
 
 from .base import BaseInfographicTemplate, escape_xml
 from .client_meeting import ClientMeetingTemplate

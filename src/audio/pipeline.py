@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Audio Ingestion Pipeline Coordinator for Plaud Replica.
+Audio Ingestion Pipeline Coordinator for VoxVault.
 Accepts continuous audio files or streaming PCM, executes VAD silence segmentation,
 manages ring buffering, encodes to 20kbps Opus, passes to local STT, and guarantees
 privacy-first purging of raw uncompressed audio from RAM.

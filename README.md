@@ -1,12 +1,12 @@
-# Plaud Replica 🎙️🧠
+# VoxVault 🎙️🧠
 
-> **Fully local, privacy-first, lightweight alternative to Plaud Note for continuous audio capture, loud thinking, and daily reflection on low-end hardware.**
+> **Fully local, privacy-first, lightweight voice-to-knowledge engine for continuous audio capture, loud thinking, and daily reflection on low-end hardware.**
 
 ---
 
 ## 🌟 Overview
 
-**Plaud Replica** captures spontaneous verbal thinking, phone calls, and team meetings, instantly transforming messy speech into structured action items, hierarchical Markmap outlines, and executive visual Bento infographics — **100% on-device, with zero cloud dependencies and < 50MB RAM footprint**.
+**VoxVault** captures spontaneous verbal thinking, phone calls, and team meetings, instantly transforming messy speech into structured action items, hierarchical Markmap outlines, and executive visual Bento infographics — **100% on-device, with zero cloud dependencies and < 50MB RAM footprint**.
 
 ### Key Architectural Pillars
 - **⚡ Zero-LLM Algorithmic Engine (< 2ms, 23MB RAM):** Classical multilingual NLP extracting commitments, deadlines, and core topics with 100% precision without running heavy generative models in the background.
@@ -67,10 +67,10 @@ Evaluated across real-world messy conversational transcripts (client calls, mult
 ## 🚀 Quickstart
 
 ### 1. Installation
-Plaud Replica requires Python 3.9+ and relies almost exclusively on the Python Standard Library.
+VoxVault requires Python 3.9+ and relies almost exclusively on the Python Standard Library.
 ```bash
-git clone https://github.com/strider/plaud-replica.git
-cd plaud-replica
+git clone https://github.com/LaptopKing/voxvault.git
+cd voxvault
 
 # Install minimal profiling dependency
 pip install -r requirements.txt
@@ -111,7 +111,7 @@ python3 -m src.cli.main serve --port 8080
 ## 📂 Repository Structure
 
 ```
-plaud-replica/
+voxvault/
 ├── src/
 │   ├── core/              # Domain models and Algorithmic Extractor (< 2ms)
 │   ├── audio/             # VAD silence slicing, Opus ring buffer, STT interfaces (Track 2)

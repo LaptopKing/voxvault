@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLI interfaces for Plaud Replica."""
+"""CLI interfaces for VoxVault."""
 
 __all__ = ["main"]
 

@@ -1,1 +1,1 @@
-"""Plaud Replica test suite."""
+"""VoxVault test suite."""

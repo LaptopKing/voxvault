@@ -1,4 +1,4 @@
-# Plaud Replica: Ultra-lightweight dependencies (< 50MB RAM target)
+# VoxVault: Ultra-lightweight dependencies (< 50MB RAM target)
 # Core extraction and visual synthesis run entirely on Python Standard Library.
 
 # System & Resource Profiling

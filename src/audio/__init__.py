@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Audio capture, VAD silence detection, Opus compression, and local STT for Plaud Replica."""
+"""Audio capture, VAD silence detection, Opus compression, and local STT for VoxVault."""
 
 from src.audio.vad import (
     BaseVAD,

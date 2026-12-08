@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Continuous audio ring buffer and low-bitrate Opus chunker for Plaud Replica.
+Continuous audio ring buffer and low-bitrate Opus chunker for VoxVault.
 Maintains bounded memory usage (< 10MB RAM buffer) during all-day continuous capture.
 Includes privacy-first purge_raw() to securely shred uncompressed audio in RAM and on disk.
 """

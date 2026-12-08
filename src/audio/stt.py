@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Speech-to-Text (STT) interfaces and local inference adapters for Plaud Replica.
+Speech-to-Text (STT) interfaces and local inference adapters for VoxVault.
 Supports local whisper.cpp execution with quantized GGML models, automated model acquisition,
 and a deterministic multilingual fallback (HU, EN, DE, ES) for offline/low-resource use.
 """

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Cephalo Second Brain integration for Plaud Replica.
+Cephalo Second Brain integration for VoxVault.
 Syncs notes, reflections, and extracted commitments to /home/strider/Cephalo.
 """
 
@@ -15,7 +15,7 @@ from src.core.models import Note
 
 
 class CephaloSync:
-    """Bridges Plaud Replica local vault with Cephalo cognitive coprocessor."""
+    """Bridges VoxVault local vault with Cephalo cognitive coprocessor."""
 
     def __init__(self, cephalo_root: str = "/home/strider/Cephalo") -> None:
         self.cephalo_root = cephalo_root
@@ -29,7 +29,7 @@ class CephaloSync:
         """Invokes cephalo record CLI to store a memory or decision in vector memory."""
         if not shutil.which("cephalo"):
             return False
-        cmd = ["cephalo", "record", content, "--category", category, "--source", "plaud_replica"]
+        cmd = ["cephalo", "record", content, "--category", category, "--source", "voxvault"]
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=True)
             return res.returncode == 0
@@ -50,8 +50,8 @@ class CephaloSync:
             f"language: \"{note.language}\"",
             f"category: \"{note.category}\"",
             f"created_at: \"{note.created_at.isoformat()}\"",
-            "source: \"plaud_replica\"",
-            "tags: [\"plaud\", \"audio_reflection\", \"offline_note\"]",
+            "source: \"voxvault\"",
+            "tags: [\"voxvault\", \"audio_reflection\", \"offline_note\"]",
             "---",
             "",
             f"# {note.title}",

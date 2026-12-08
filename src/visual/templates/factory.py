@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Template Factory and Auto-Selection Engine for Plaud Replica.
+Template Factory and Auto-Selection Engine for VoxVault.
 Provides:
 - Auto-selection of templates based on transcript metadata, speaker count, and keywords.
 - Single interface to render any specialized template.
@@ -189,7 +189,7 @@ class TemplateEngine:
             print(f"[TemplateEngine] Warning: Firefox not found at {firefox_bin}, skipping PNG render.")
             return None
 
-        fx_profile_dir = "/tmp/fx_profile_plaud"
+        fx_profile_dir = "/tmp/fx_profile_voxvault"
         os.makedirs(fx_profile_dir, exist_ok=True)
 
         cmd = [

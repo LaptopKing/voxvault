@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Visual synthesis and infographic layout engines for Plaud Replica."""
+"""Visual synthesis and infographic layout engines for VoxVault."""
 
 from src.visual.bright_hybrid_engine import BrightInfographicEngine, export_bright_scenarios
 from src.visual.scenarios import SCENARIO_DATA

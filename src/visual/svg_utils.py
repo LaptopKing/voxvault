@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-SVG layout and primitive generation utilities for Plaud Replica.
+SVG layout and primitive generation utilities for VoxVault.
 Provides reusable components for Bento grids, curved cubic bezier conduits,
 badges, shadows, and typography for Track 3 template specializations.
 """

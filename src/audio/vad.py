@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Voice Activity Detection (VAD) interfaces and lightweight detectors for Plaud Replica.
+Voice Activity Detection (VAD) interfaces and lightweight detectors for VoxVault.
 Designed for low-end edge hardware (< 5MB RAM) with energy/ZCR algorithmic fallbacks.
 Pure Python standard library (math, struct) with zero external C-dependencies.
 """

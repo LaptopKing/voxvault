@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Local SQLite storage vault for Plaud Replica.
+Local SQLite storage vault for VoxVault.
 Zero external dependencies, standard library sqlite3 with full-text search capability.
 """
 
@@ -16,7 +16,7 @@ from src.core.models import ActionItem, Note
 class SqliteVault:
     """Manages persistent local storage of notes, transcripts, and action items."""
 
-    def __init__(self, db_path: str = "plaud_vault.db") -> None:
+    def __init__(self, db_path: str = "voxvault.db") -> None:
         self.db_path = db_path
         self._init_db()
 

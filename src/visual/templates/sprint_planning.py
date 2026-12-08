@@ -63,7 +63,7 @@ class SprintPlanningTemplate(BaseInfographicTemplate):
         title = data.get("title", "Sprint 42 Célok & Végrehajtás")
         subtitle = data.get("subtitle", "2 Hetes Ciklus • Q4 Fő Szállítás")
         desc_lines = data.get("desc_lines", [
-            "Az On-Device Plaud Replica teljes MVP",
+            "Az On-Device VoxVault teljes MVP",
             "szintre emelése és Cephalo élesítése."
         ])
 

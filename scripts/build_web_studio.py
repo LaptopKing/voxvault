@@ -495,7 +495,7 @@ def build_studio():
     <div class="top-actions">
       <div class="view-switcher">
         <button id="btn-mode-infographic" class="view-btn active" onclick="switchMode('infographic')">☀️ Infographic</button>
-        <button id="btn-mode-tree" class="view-btn" onclick="switchMode('tree')">🌳 Plaud Tree</button>
+        <button id="btn-mode-tree" class="view-btn" onclick="switchMode('tree')">🌳 Mind Tree</button>
       </div>
 
       <button class="btn-action primary" onclick="downloadPNG()">
@@ -536,7 +536,7 @@ def build_studio():
       </div>
     </div>
 
-    <!-- 2. Classic Plaud D3 Tree View -->
+    <!-- 2. Classic D3 Tree View -->
     <div id="mindmap-tree-view">
       <svg class="d3-tree-svg" id="d3-svg"></svg>
     </div>
@@ -777,7 +777,7 @@ def build_studio():
     /* D3 Mind Map Tree View */
     function parseMarkdownToTree(mdText) {{
       const lines = mdText.split('\\n').filter(l => l.trim().length > 0);
-      const root = {{ name: "Plaud Core", children: [] }};
+      const root = {{ name: "VoxVault Core", children: [] }};
       const stack = [root];
 
       for (const line of lines) {{

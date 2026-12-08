@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Base Infographic Template and Layout Engine for Plaud Replica.
+Base Infographic Template and Layout Engine for VoxVault.
 Strictly adheres to the Bright Bento + Hub-and-Spoke visual synthesis framework:
 - Warm paper canvas (#FAF9F5 / #F8FAFC), crisp white cards (#FFFFFF), soft pastel washes.
 - Vibrant jewel accents (Indigo #4F46E5, Emerald #10B981, Amber #F59E0B, Coral #F43F5E, Cyan #0284C7).

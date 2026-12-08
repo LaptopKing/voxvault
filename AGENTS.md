@@ -1,7 +1,7 @@
-# AGENTS.md — Plaud Replica Architectural Invariants & Guidelines
+# AGENTS.md — VoxVault Architectural Invariants & Guidelines
 
 ## 1. Project Mission & Core Invariants
-**Plaud Replica** is a fully local, privacy-first, lightweight alternative to Plaud Note for continuous audio capture, loud thinking, and daily reflection on low-end hardware.
+**VoxVault** is a fully local, privacy-first, lightweight voice-to-knowledge engine for continuous audio capture, loud thinking, and daily reflection on low-end hardware.
 
 ### Mandatory System Invariants
 1. **Low-Memory Footprint (< 50MB RAM):**

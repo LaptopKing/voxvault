@@ -66,7 +66,7 @@ class TestStorageVault(unittest.TestCase):
             content = f.read()
             self.assertIn("Daily Reflection", content)
             self.assertIn("Benchmark 20kbps Opus", content)
-            self.assertIn("plaud_replica", content)
+            self.assertIn("voxvault", content)
 
 
 if __name__ == "__main__":
