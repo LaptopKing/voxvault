@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from typing import Any
 try:
     from src.visual.scenarios import SCENARIO_DATA
@@ -437,29 +438,34 @@ def export_bright_scenarios(output_dir: str):
         print(f"Generated Bright SVG: {svg_path}")
         
         # Render PNG via Firefox headless (if available)
-        html_wrapper = f"<!DOCTYPE html><html><body style='margin:0; background:#f8fafc;'>{svg_content}</body></html>"
-        html_path = os.path.abspath(os.path.join(output_dir, f"render_bright_{key}.html"))
-        png_path = os.path.abspath(os.path.join(output_dir, f"bright_infographic_{key}.png"))
-        with open(html_path, "w", encoding="utf-8") as f:
-            f.write(html_wrapper)
-            
-        fx_profile_dir = "/tmp/fx_profile"
-        os.makedirs(fx_profile_dir, exist_ok=True)
         firefox_bin = shutil.which("firefox") or "/usr/sbin/firefox"
+        if not os.path.exists(firefox_bin):
+            print(f"[BrightInfographicEngine] Warning: Firefox not found at {firefox_bin}, skipping PNG render.")
+            continue
 
-        cmd = [
-            firefox_bin,
-            "--headless",
-            "--window-size", "1280,800",
-            "--profile", fx_profile_dir,
-            "--screenshot", png_path,
-            f"file://{html_path}"
-        ]
-        try:
-            subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            print(f"Rendered Bright PNG: {png_path}")
-        except Exception as e:
-            print(f"Failed to render PNG for {key}: {e}")
+        html_wrapper = f"<!DOCTYPE html><html><body style='margin:0; background:#f8fafc;'>{svg_content}</body></html>"
+        png_path = os.path.abspath(os.path.join(output_dir, f"bright_infographic_{key}.png"))
+
+        with tempfile.TemporaryDirectory(prefix="voxvault_fx_") as tmp_dir:
+            fx_profile_dir = os.path.join(tmp_dir, "profile")
+            os.makedirs(fx_profile_dir, exist_ok=True)
+            html_path = os.path.join(tmp_dir, f"render_bright_{key}.html")
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write(html_wrapper)
+
+            cmd = [
+                firefox_bin,
+                "--headless",
+                "--window-size", "1280,800",
+                "--profile", fx_profile_dir,
+                "--screenshot", png_path,
+                f"file://{html_path}"
+            ]
+            try:
+                subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+                print(f"Rendered Bright PNG: {png_path}")
+            except Exception as e:
+                print(f"Failed to render PNG for {key}: {e}")
 
 if __name__ == "__main__":
     import sys

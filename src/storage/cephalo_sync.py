@@ -30,7 +30,7 @@ class CephaloSync:
         """Invokes cephalo record CLI to store a memory or decision in vector memory."""
         if not shutil.which("cephalo"):
             return False
-        cmd = ["cephalo", "record", content, "--category", category, "--source", "voxvault"]
+        cmd = ["cephalo", "record", "--category", category, "--source", "voxvault", "--", content]
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=True)
             return res.returncode == 0
@@ -51,11 +51,11 @@ class CephaloSync:
 
         lines = [
             "---",
-            f"id: \"{note.id}\"",
-            f"title: \"{note.title}\"",
-            f"language: \"{note.language}\"",
-            f"category: \"{note.category}\"",
-            f"created_at: \"{note.created_at.isoformat()}\"",
+            f"id: {json.dumps(str(note.id), ensure_ascii=False)}",
+            f"title: {json.dumps(str(note.title), ensure_ascii=False)}",
+            f"language: {json.dumps(str(note.language), ensure_ascii=False)}",
+            f"category: {json.dumps(str(note.category), ensure_ascii=False)}",
+            f"created_at: {json.dumps(note.created_at.isoformat(), ensure_ascii=False)}",
             "source: \"voxvault\"",
             "tags: [\"voxvault\", \"audio_reflection\", \"offline_note\"]",
             "---",

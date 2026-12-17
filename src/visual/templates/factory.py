@@ -10,6 +10,7 @@ Provides:
 import os
 import shutil
 import subprocess
+import tempfile
 from typing import Any, Dict, List, Optional, Type, Union
 
 from .base import BaseInfographicTemplate
@@ -173,6 +174,11 @@ class TemplateEngine:
         Renders standalone SVG to PNG via headless browser (Firefox).
         Returns absolute PNG path on success, or None on failure.
         """
+        firefox_bin = shutil.which("firefox") or "/usr/sbin/firefox"
+        if not os.path.exists(firefox_bin):
+            print(f"[TemplateEngine] Warning: Firefox not found at {firefox_bin}, skipping PNG render.")
+            return None
+
         os.makedirs(os.path.dirname(os.path.abspath(png_path)), exist_ok=True)
         html_wrapper = (
             f"<!DOCTYPE html><html>"
@@ -180,40 +186,32 @@ class TemplateEngine:
             f"{svg_content}"
             f"</body></html>"
         )
-        html_temp_path = os.path.abspath(png_path + ".render.html")
-        with open(html_temp_path, "w", encoding="utf-8") as f:
-            f.write(html_wrapper)
 
-        firefox_bin = shutil.which("firefox") or "/usr/sbin/firefox"
-        if not os.path.exists(firefox_bin):
-            print(f"[TemplateEngine] Warning: Firefox not found at {firefox_bin}, skipping PNG render.")
-            return None
+        with tempfile.TemporaryDirectory(prefix="voxvault_fx_") as tmp_dir:
+            fx_profile_dir = os.path.join(tmp_dir, "profile")
+            os.makedirs(fx_profile_dir, exist_ok=True)
+            html_temp_path = os.path.join(tmp_dir, "render.html")
+            with open(html_temp_path, "w", encoding="utf-8") as f:
+                f.write(html_wrapper)
 
-        fx_profile_dir = "/tmp/fx_profile_voxvault"
-        os.makedirs(fx_profile_dir, exist_ok=True)
+            cmd = [
+                firefox_bin,
+                "--headless",
+                "--window-size", f"{width},{height}",
+                "--profile", fx_profile_dir,
+                "--screenshot", os.path.abspath(png_path),
+                f"file://{html_temp_path}"
+            ]
 
-        cmd = [
-            firefox_bin,
-            "--headless",
-            "--window-size", f"{width},{height}",
-            "--profile", fx_profile_dir,
-            "--screenshot", os.path.abspath(png_path),
-            f"file://{html_temp_path}"
-        ]
-
-        try:
-            subprocess.run(
-                cmd,
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                timeout=timeout_sec
-            )
-            if os.path.exists(html_temp_path):
-                os.remove(html_temp_path)
-            return os.path.abspath(png_path)
-        except Exception as e:
-            print(f"[TemplateEngine] Failed to render PNG with Firefox: {e}")
-            if os.path.exists(html_temp_path):
-                os.remove(html_temp_path)
-            return None
+            try:
+                subprocess.run(
+                    cmd,
+                    check=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=timeout_sec
+                )
+                return os.path.abspath(png_path)
+            except Exception as e:
+                print(f"[TemplateEngine] Failed to render PNG with Firefox: {e}")
+                return None
