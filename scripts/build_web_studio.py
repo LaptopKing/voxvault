@@ -647,7 +647,18 @@ def build_studio():
     function updateTemplateIndicator() {{
       const meta = TEMPLATE_META[currentTemplate] || {{ name: currentTemplate, dotColor: "#2563eb", desc: "" }};
       document.getElementById('template-dot').style.background = meta.dotColor;
-      document.getElementById('template-desc').innerHTML = `Template: <strong>${{meta.name}}</strong> • <span style="color:#64748b">${{meta.desc}}</span>`;
+      const descEl = document.getElementById('template-desc');
+      const strong = document.createElement('strong');
+      strong.textContent = meta.name;
+      const span = document.createElement('span');
+      span.style.color = '#64748b';
+      span.textContent = meta.desc;
+      descEl.replaceChildren(
+        document.createTextNode('Template: '),
+        strong,
+        document.createTextNode(' • '),
+        span
+      );
     }}
 
     function getCurrentSVG() {{

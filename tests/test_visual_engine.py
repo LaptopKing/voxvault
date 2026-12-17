@@ -58,6 +58,43 @@ class TestVisualEngine(unittest.TestCase):
         self.assertNotIn("<A&B>", avatar)
         self.assertIn("&lt;A&amp;B&gt;", avatar)
 
+    def test_bright_hybrid_engine_xml_escaping(self) -> None:
+        """Test BrightInfographicEngine escapes XML special characters in scenario fields."""
+        import xml.etree.ElementTree as ET
+        from unittest.mock import patch
+        from src.visual import bright_hybrid_engine as bhe
+
+        malicious = {
+            "category": 'CAT & <script>"1"',
+            "title": "Title <tag> & 'quote'",
+            "subtitle": "Sub & <bad>",
+            "desc_lines": ["Line 1 <x>", "Line 2 & y"],
+            "participants": [{"name": "A & B", "note": "<script>alert(1)</script>", "avatar": "<A>"}],
+            "thesis": {"tag": "<T>", "title": "T & T", "body_lines": ["B<1>"], "conclusion": "C & D"},
+            "metrics": [{"val": "10<", "label": "L&M"}],
+            "constraints": {"title": "C<1>", "badge": "B&2", "cards": [{"title": "<Card>", "pill": "P&1", "sub": "S<2>", "details": ["D&1"]}]},
+            "pipeline": {"title": "P<1>", "badge": "B&2", "steps": [{"num": "1<", "title": "S&1", "desc": "D<2>"}]},
+            "roadmap": {"title": "R<1>", "section": "S&1", "footer_badge": "F<1>", "items": [{"owner": "O&1", "avatar": "<O>", "pill": "P<1>", "title": "T&1", "desc_lines": ["D<1>"], "deadline": "D&2"}]},
+        }
+        with patch.dict(bhe.SCENARIO_DATA, {"malicious": malicious}):
+            svg = BrightInfographicEngine.render_bright_scenario_svg("malicious")
+        self.assertNotIn("<script>", svg)
+        ET.fromstring(svg)
+
+    def test_cli_directory_inputs_exit_cleanly(self) -> None:
+        """Test CLI extract and ingest-audio reject directory paths without tracebacks."""
+        import subprocess
+        import sys
+        for subcmd in ("extract", "ingest-audio"):
+            proc = subprocess.run(
+                [sys.executable, "-m", "src.cli.main", subcmd, "/tmp"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertNotIn("Traceback", proc.stdout + proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

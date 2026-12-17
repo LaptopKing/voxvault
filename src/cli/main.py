@@ -7,6 +7,7 @@ Zero external CLI dependencies (pure argparse), fast startup (< 30ms).
 import argparse
 import json
 import os
+import subprocess
 import sys
 from datetime import datetime
 
@@ -16,7 +17,10 @@ def handle_extract(args: argparse.Namespace) -> None:
     from src.core.algorithmic_extractor import AlgorithmicPipeline
 
     text = ""
-    if os.path.exists(args.input):
+    if os.path.isdir(args.input):
+        print(f"Error: Expected a transcript file or text string, got directory '{args.input}'", file=sys.stderr)
+        sys.exit(1)
+    if os.path.isfile(args.input):
         with open(args.input, "r", encoding="utf-8") as f:
             text = f.read()
     else:
@@ -151,18 +155,22 @@ def handle_ingest_audio(args: argparse.Namespace) -> None:
     """Ingest an audio file through VAD, Opus buffer, and STT."""
     from src.audio.pipeline import AudioIngestionPipeline
 
-    if not os.path.exists(args.input):
+    if not os.path.isfile(args.input):
         print(f"Error: Audio file not found at '{args.input}'", file=sys.stderr)
         sys.exit(1)
 
     if not args.json:
         print(f"🎙️ Ingesting audio: {args.input}")
     pipeline = AudioIngestionPipeline(silence_threshold_sec=args.silence_sec)
-    transcript = pipeline.ingest_file(
-        audio_path=args.input,
-        language=args.lang,
-        output_opus_path=args.output_opus
-    )
+    try:
+        transcript = pipeline.ingest_file(
+            audio_path=args.input,
+            language=args.lang,
+            output_opus_path=args.output_opus
+        )
+    except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+        print(f"Error: Failed to ingest audio '{args.input}': {exc}", file=sys.stderr)
+        sys.exit(1)
 
     if args.json:
         data = {

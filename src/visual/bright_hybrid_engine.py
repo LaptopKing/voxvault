@@ -5,14 +5,20 @@ Transforms structured conversation JSON into a clean, human-first, high-clarity 
 with crisp light typography, soft pastel topic islands, and organic semantic flow conduits.
 """
 
+import html
 import json
 import os
 import shutil
 import subprocess
+from typing import Any
 try:
     from src.visual.scenarios import SCENARIO_DATA
 except ImportError:
     from .scenarios import SCENARIO_DATA
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val), quote=True)
+
 
 class BrightInfographicEngine:
     @staticmethod
@@ -101,9 +107,9 @@ class BrightInfographicEngine:
         svg.append('  <circle cx="1090" cy="380" r="170" fill="#fef3c7" opacity="0.45" filter="blur(70px)"/>')
         
         # 1. Top Header Bar
-        cat = data.get("category", "BESZÉLGETÉS SZINTÉZIS")
-        dur = data.get("duration", "04:12")
-        date_str = data.get("date", "2026. nov. 9.")
+        cat = _esc(data.get("category", "BESZÉLGETÉS SZINTÉZIS"))
+        dur = _esc(data.get("duration", "04:12"))
+        date_str = _esc(data.get("date", "2026. nov. 9."))
         svg.append(f"""  <!-- TOP HEADER -->
   <g transform="translate(48, 26)">
     <rect x="0" y="0" width="236" height="28" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
@@ -115,10 +121,10 @@ class BrightInfographicEngine:
         
         # 2. Conduits (Behind islands)
         cond = data.get("conduits", {})
-        c_req = cond.get("req", "KÖVETELMÉNY")
-        c_arch = cond.get("arch", "ARCHITEKTÚRA")
-        c_enf = cond.get("enforce", "KÉNYSZERÍTI: OFFLINE")
-        c_del = cond.get("deliver", "SZÁLLÍTJA ➔")
+        c_req = _esc(cond.get("req", "KÖVETELMÉNY"))
+        c_arch = _esc(cond.get("arch", "ARCHITEKTÚRA"))
+        c_enf = _esc(cond.get("enforce", "KÉNYSZERÍTI: OFFLINE"))
+        c_del = _esc(cond.get("deliver", "SZÁLLÍTJA ➔"))
         
         svg.append(f"""  <!-- RELATIONAL CONDUITS (MIND MAP FLOW) -->
   <path d="M 400 230 C 426 230, 426 195, 452 195" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowCoral)"/>
@@ -146,9 +152,9 @@ class BrightInfographicEngine:
   </g>""")
         
         # 3. Hero Anchor Island (Left, w=354, h=668)
-        title = data.get("title", "")
-        subtitle = data.get("subtitle", "")
-        desc_lines = data.get("desc_lines", [])
+        title = _esc(data.get("title", ""))
+        subtitle = _esc(data.get("subtitle", ""))
+        desc_lines = [_esc(x) for x in data.get("desc_lines", [])]
         
         svg.append(f"""  <!-- HERO ANCHOR ISLAND -->
   <g transform="translate(48, 70)" filter="url(#softCardShadow)">
@@ -175,10 +181,10 @@ class BrightInfographicEngine:
         
         y_off = 22
         for p in parts[:2]:
-            p_name = p.get("name", "")
-            p_note = p.get("note", "")
-            p_av = p.get("avatar", "P")
-            p_col = p.get("color", "#3b82f6")
+            p_name = _esc(p.get("name", ""))
+            p_note = _esc(p.get("note", ""))
+            p_av = _esc(p.get("avatar", "P"))
+            p_col = _esc(p.get("color", "#3b82f6"))
             svg.append(f"""      <g transform="translate(0, {y_off})">
         <rect width="306" height="56" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
         <circle cx="28" cy="28" r="16" fill="{p_col}"/>
@@ -191,10 +197,10 @@ class BrightInfographicEngine:
         
         # Thesis Card
         thesis = data.get("thesis", {})
-        t_tag = thesis.get("tag", "FŐ TÉZIS")
-        t_title = thesis.get("title", "")
-        t_lines = thesis.get("body_lines", [])
-        t_concl = thesis.get("conclusion", "")
+        t_tag = _esc(thesis.get("tag", "FŐ TÉZIS"))
+        t_title = _esc(thesis.get("title", ""))
+        t_lines = [_esc(x) for x in thesis.get("body_lines", [])]
+        t_concl = _esc(thesis.get("conclusion", ""))
         svg.append(f"""    <!-- Core Thesis Card -->
     <g transform="translate(24, 342)">
       <rect width="306" height="142" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
@@ -214,9 +220,9 @@ class BrightInfographicEngine:
       <text x="0" y="10" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="0.8">FŐBB PARAMÉTEREK</text>""")
         x_m = 0
         for m in metrics[:3]:
-            m_val = m.get("val", "")
-            m_lbl = m.get("label", "")
-            m_col = m.get("color", "#2563eb")
+            m_val = _esc(m.get("val", ""))
+            m_lbl = _esc(m.get("label", ""))
+            m_col = _esc(m.get("color", "#2563eb"))
             # Map dark colors to vibrant readable light colors if needed
             if m_col == "#38bdf8": m_col = "#0284c7"
             if m_col == "#34d399": m_col = "#059669"
@@ -230,7 +236,7 @@ class BrightInfographicEngine:
         svg.append("    </g>")
         
         # Vault status
-        v_tag = data.get("vault_tag", "#offline-vault")
+        v_tag = _esc(data.get("vault_tag", "#offline-vault"))
         svg.append(f"""    <!-- Vault Footer Chip -->
     <g transform="translate(24, 608)">
       <rect width="306" height="38" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
@@ -242,8 +248,8 @@ class BrightInfographicEngine:
         
         # 4. Island 1: Constraint Island (Coral, x=452, y=70, w=430, h=314)
         constr = data.get("constraints", {})
-        c_title = constr.get("title", "KORLÁTOZÁSOK")
-        c_badge = constr.get("badge", "SZIGORÚ")
+        c_title = _esc(constr.get("title", "KORLÁTOZÁSOK"))
+        c_badge = _esc(constr.get("badge", "SZIGORÚ"))
         c_cards = constr.get("cards", [])
         
         svg.append(f"""  <!-- CONSTRAINT ISLAND (CORAL / ROSE) -->
@@ -261,11 +267,11 @@ class BrightInfographicEngine:
         
         y_card = 60
         for card in c_cards[:2]:
-            icon = card.get("icon", "🚫")
-            ctit = card.get("title", "")
-            cpill = card.get("pill", "")
-            csub = card.get("sub", "")
-            cdets = card.get("details", [])
+            icon = _esc(card.get("icon", "🚫"))
+            ctit = _esc(card.get("title", ""))
+            cpill = _esc(card.get("pill", ""))
+            csub = _esc(card.get("sub", ""))
+            cdets = [_esc(x) for x in card.get("details", [])]
             svg.append(f"""    <g transform="translate(20, {y_card})">
       <rect width="390" height="110" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
       <rect x="14" y="14" width="30" height="30" rx="8" fill="#ffe4e6"/>
@@ -282,8 +288,8 @@ class BrightInfographicEngine:
         
         # 5. Island 2: Pipeline Engine (Sky Blue / Teal, x=452, y=414, w=430, h=324)
         pipe = data.get("pipeline", {})
-        p_title = pipe.get("title", "FELDOLGOZÁSI MOTOR")
-        p_badge = pipe.get("badge", "FLOW")
+        p_title = _esc(pipe.get("title", "FELDOLGOZÁSI MOTOR"))
+        p_badge = _esc(pipe.get("badge", "FLOW"))
         p_steps = pipe.get("steps", [])
         
         svg.append(f"""  <!-- ARCHITECTURE ENGINE ISLAND (SKY BLUE / TEAL) -->
@@ -301,9 +307,9 @@ class BrightInfographicEngine:
         
         y_step = 54
         for s in p_steps[:4]:
-            num = s.get("num", "1")
-            stit = s.get("title", "")
-            sdesc = s.get("desc", "")
+            num = _esc(s.get("num", "1"))
+            stit = _esc(s.get("title", ""))
+            sdesc = _esc(s.get("desc", ""))
             is_final = s.get("is_final", False)
             
             card_bg = "#ecfdf5" if is_final else "#f0f9ff"
@@ -326,10 +332,10 @@ class BrightInfographicEngine:
         
         # 6. Island 3: Roadmap (Amber, x=912, y=70, w=320, h=668)
         road = data.get("roadmap", {})
-        r_title = road.get("title", "FELELŐSÖK & HATÁRIDŐK")
-        r_sec = road.get("section", "ÜTEMTERV")
+        r_title = _esc(road.get("title", "FELELŐSÖK & HATÁRIDŐK"))
+        r_sec = _esc(road.get("section", "ÜTEMTERV"))
         r_items = road.get("items", [])
-        r_foot = road.get("footer_badge", "Jóváhagyva ✓")
+        r_foot = _esc(road.get("footer_badge", "Jóváhagyva ✓"))
         
         svg.append(f"""  <!-- ROADMAP ISLAND (AMBER / GOLD) -->
   <g transform="translate(912, 70)" filter="url(#softCardShadow)">
@@ -348,13 +354,13 @@ class BrightInfographicEngine:
         
         y_task = 84
         for it in r_items[:3]:
-            owner = it.get("owner", "")
-            av = it.get("avatar", "P")
-            av_bg = it.get("avatar_bg", "#0284c7")
-            pill = it.get("pill", "")
-            it_tit = it.get("title", "")
-            it_lines = it.get("desc_lines", [])
-            dl = it.get("deadline", "")
+            owner = _esc(it.get("owner", ""))
+            av = _esc(it.get("avatar", "P"))
+            av_bg = _esc(it.get("avatar_bg", "#0284c7"))
+            pill = _esc(it.get("pill", ""))
+            it_tit = _esc(it.get("title", ""))
+            it_lines = [_esc(x) for x in it.get("desc_lines", [])]
+            dl = _esc(it.get("deadline", ""))
             acc_bar = it.get("accent_bar", "#0284c7")
             
             # Bright colors for tasks
