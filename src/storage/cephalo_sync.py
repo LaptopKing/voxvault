@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Cephalo Second Brain integration for VoxVault.
-Syncs notes, reflections, and extracted commitments to /home/strider/Cephalo.
+Syncs notes, reflections, and extracted commitments to ~/Cephalo (or CEPHALO_ROOT).
 """
 
 import json
@@ -18,8 +18,8 @@ from src.core.models import Note
 class CephaloSync:
     """Bridges VoxVault local vault with Cephalo cognitive coprocessor."""
 
-    def __init__(self, cephalo_root: str = "/home/strider/Cephalo") -> None:
-        self.cephalo_root = cephalo_root
+    def __init__(self, cephalo_root: Optional[str] = None) -> None:
+        self.cephalo_root = cephalo_root or os.environ.get("CEPHALO_ROOT") or os.path.expanduser("~/Cephalo")
         self.cephalo_cli = shutil.which("cephalo") or "/usr/local/bin/cephalo"
 
     def is_cephalo_available(self) -> bool:

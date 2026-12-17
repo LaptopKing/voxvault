@@ -84,6 +84,32 @@ class TestStorageVault(unittest.TestCase):
         self.assertTrue(os.path.realpath(out_file).startswith(os.path.realpath(tmp_dir) + os.sep))
         self.assertNotIn("..", os.path.basename(out_file))
 
+    def test_cephalo_sync_default_and_env_root(self) -> None:
+        """Test CephaloSync avoids hardcoded user home paths and respects CEPHALO_ROOT."""
+        prev = os.environ.get("CEPHALO_ROOT")
+        try:
+            os.environ["CEPHALO_ROOT"] = "/tmp/custom-cephalo"
+            sync_env = CephaloSync()
+            self.assertEqual(sync_env.cephalo_root, "/tmp/custom-cephalo")
+
+            os.environ.pop("CEPHALO_ROOT", None)
+            sync_default = CephaloSync()
+            self.assertEqual(sync_default.cephalo_root, os.path.expanduser("~/Cephalo"))
+        finally:
+            if prev is not None:
+                os.environ["CEPHALO_ROOT"] = prev
+            else:
+                os.environ.pop("CEPHALO_ROOT", None)
+
+    def test_web_studio_has_no_external_cdn_scripts(self) -> None:
+        """Test web/index.html is 100% local with zero external CDN script tags."""
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        index_path = os.path.join(repo_root, "web", "index.html")
+        with open(index_path, "r", encoding="utf-8") as f:
+            html = f.read()
+        self.assertNotIn("cdn.jsdelivr.net", html)
+        self.assertNotIn('<script src="http', html)
+
 
 if __name__ == "__main__":
     unittest.main()

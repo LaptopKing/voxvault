@@ -47,7 +47,6 @@ def build_studio():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cephalo Visual Studio — Specialized Bright Bento Infographic Suite</title>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root {{
       --bg: #f8fafc;
@@ -815,66 +814,132 @@ def build_studio():
 
     function renderD3Tree(mdText) {{
       const treeData = parseMarkdownToTree(mdText);
-      const svg = d3.select("#d3-svg");
-      svg.selectAll("*").remove();
+      const svg = document.getElementById("d3-svg");
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-      const width = document.getElementById('mindmap-tree-view').clientWidth || 1200;
-      const height = document.getElementById('mindmap-tree-view').clientHeight || 800;
+      const ns = "http://www.w3.org/2000/svg";
+      const container = document.getElementById("mindmap-tree-view");
+      const height = (container && container.clientHeight) || 800;
 
-      const g = svg.append("g");
+      const g = document.createElementNS(ns, "g");
+      svg.appendChild(g);
 
-      const zoom = d3.zoom()
-        .scaleExtent([0.3, 2.5])
-        .on("zoom", (event) => g.attr("transform", event.transform));
-      svg.call(zoom);
+      // Compute horizontal tree layout (recursive leaf Y-stacking, parent centered)
+      const nodeStepY = 48;
+      const levelStepX = 220;
+      let nextLeafY = 0;
+      const nodes = [];
+      const links = [];
 
-      const treeLayout = d3.tree().nodeSize([48, 220]);
-      const root = d3.hierarchy(treeData);
-      treeLayout(root);
+      function layout(node, depth) {{
+        node.depth = depth;
+        node.x = depth * levelStepX;
+        const children = node.children || [];
+        if (children.length === 0) {{
+          node.y = nextLeafY;
+          nextLeafY += nodeStepY;
+        }} else {{
+          for (const child of children) {{
+            layout(child, depth + 1);
+            links.push({{ source: node, target: child }});
+          }}
+          node.y = (children[0].y + children[children.length - 1].y) / 2;
+        }}
+        nodes.push(node);
+      }}
 
-      const colorScale = d3.scaleOrdinal()
-        .domain([0, 1, 2, 3])
-        .range(["#2563eb", "#f43f5e", "#0284c7", "#d97706", "#16a34a"]);
+      layout(treeData, 0);
 
-      // Links
-      g.selectAll(".tree-link")
-        .data(root.links())
-        .enter()
-        .append("path")
-        .attr("class", "tree-link")
-        .attr("d", d3.linkHorizontal().x(d => d.y).y(d => d.x))
-        .attr("stroke", d => colorScale(d.target.depth))
-        .attr("stroke-width", d => Math.max(1.8, 3.5 - d.target.depth * 0.6))
-        .attr("stroke-opacity", 0.7);
+      // Center vertically around y=0
+      const yOffset = treeData.y || 0;
+      for (const n of nodes) n.y -= yOffset;
+
+      const palette = ["#2563eb", "#f43f5e", "#0284c7", "#d97706", "#16a34a"];
+      const colorFor = (d) => palette[d % palette.length];
+
+      // Links (horizontal cubic Bezier)
+      for (const l of links) {{
+        const path = document.createElementNS(ns, "path");
+        const midX = (l.source.x + l.target.x) / 2;
+        path.setAttribute("class", "tree-link");
+        path.setAttribute(
+          "d",
+          `M${{l.source.x}},${{l.source.y}} C${{midX}},${{l.source.y}} ${{midX}},${{l.target.y}} ${{l.target.x}},${{l.target.y}}`
+        );
+        path.setAttribute("stroke", colorFor(l.target.depth));
+        path.setAttribute("stroke-width", String(Math.max(1.8, 3.5 - l.target.depth * 0.6)));
+        path.setAttribute("stroke-opacity", "0.7");
+        g.appendChild(path);
+      }}
 
       // Nodes
-      const node = g.selectAll(".tree-node")
-        .data(root.descendants())
-        .enter()
-        .append("g")
-        .attr("class", "tree-node")
-        .attr("transform", d => `translate(${{d.y}},${{d.x}})`);
+      for (const d of nodes) {{
+        const ng = document.createElementNS(ns, "g");
+        ng.setAttribute("class", "tree-node");
+        ng.setAttribute("transform", `translate(${{d.x}},${{d.y}})`);
 
-      node.append("rect")
-        .attr("rx", 8)
-        .attr("ry", 8)
-        .attr("y", -14)
-        .attr("x", -6)
-        .attr("height", 28)
-        .attr("width", d => Math.min(240, d.data.name.length * 8 + 24))
-        .attr("fill", d => d.depth === 0 ? "#eff6ff" : "#ffffff")
-        .attr("stroke", d => colorScale(d.depth))
-        .attr("stroke-width", d => d.depth === 0 ? 2 : 1.2);
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("rx", "8");
+        rect.setAttribute("ry", "8");
+        rect.setAttribute("y", "-14");
+        rect.setAttribute("x", "-6");
+        rect.setAttribute("height", "28");
+        rect.setAttribute("width", String(Math.min(240, d.name.length * 8 + 24)));
+        rect.setAttribute("fill", d.depth === 0 ? "#eff6ff" : "#ffffff");
+        rect.setAttribute("stroke", colorFor(d.depth));
+        rect.setAttribute("stroke-width", d.depth === 0 ? "2" : "1.2");
+        ng.appendChild(rect);
 
-      node.append("text")
-        .attr("x", 6)
-        .attr("y", 4)
-        .attr("fill", "#0f172a")
-        .attr("font-size", d => d.depth === 0 ? "13px" : "11.5px")
-        .attr("font-weight", d => d.depth === 0 ? "800" : "600")
-        .text(d => d.data.name.length > 28 ? d.data.name.substring(0, 26) + "…" : d.data.name);
+        const text = document.createElementNS(ns, "text");
+        text.setAttribute("x", "6");
+        text.setAttribute("y", "4");
+        text.setAttribute("fill", "#0f172a");
+        text.setAttribute("font-size", d.depth === 0 ? "13px" : "11.5px");
+        text.setAttribute("font-weight", d.depth === 0 ? "800" : "600");
+        text.textContent = d.name.length > 28 ? d.name.substring(0, 26) + "…" : d.name;
+        ng.appendChild(text);
 
-      svg.call(zoom.transform, d3.zoomIdentity.translate(140, height / 2).scale(0.85));
+        g.appendChild(ng);
+      }}
+
+      // Pan & wheel zoom
+      let tx = 140;
+      let ty = height / 2;
+      let scale = 0.85;
+      const applyTransform = () => {{
+        g.setAttribute("transform", `translate(${{tx}},${{ty}}) scale(${{scale}})`);
+      }};
+      applyTransform();
+
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      svg.onpointerdown = (e) => {{
+        dragging = true;
+        startX = e.clientX - tx;
+        startY = e.clientY - ty;
+        svg.setPointerCapture(e.pointerId);
+      }};
+      svg.onpointermove = (e) => {{
+        if (!dragging) return;
+        tx = e.clientX - startX;
+        ty = e.clientY - startY;
+        applyTransform();
+      }};
+      svg.onpointerup = () => {{ dragging = false; }};
+      svg.onpointercancel = () => {{ dragging = false; }};
+      svg.onwheel = (e) => {{
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        const nextScale = Math.min(2.5, Math.max(0.3, scale * factor));
+        const rect = svg.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        tx = mx - (mx - tx) * (nextScale / scale);
+        ty = my - (my - ty) * (nextScale / scale);
+        scale = nextScale;
+        applyTransform();
+      }};
     }}
 
     window.onload = init;
