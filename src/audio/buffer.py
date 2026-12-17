@@ -73,8 +73,13 @@ class AudioRingBuffer:
         """
         with self._lock:
             if self.buffer:
-                for i in range(len(self.buffer)):
-                    self.buffer[i] = 0
+                zero = bytes(65536)
+                mv = memoryview(self.buffer)
+                n = len(self.buffer)
+                for off in range(0, n, 65536):
+                    end = min(off + 65536, n)
+                    mv[off:end] = zero[:end - off]
+                mv.release()
                 self.buffer.clear()
             self.total_bytes_written = 0
 

@@ -91,6 +91,23 @@ class AudioIngestionPipeline:
         # 2. Buffer PCM
         self.buffer.write(pcm_bytes)
 
+        return self._encode_and_transcribe(
+            pcm_bytes=pcm_bytes,
+            duration_sec=duration_sec,
+            language=language,
+            output_opus_path=output_opus_path,
+            source_name=source_name,
+        )
+
+    def _encode_and_transcribe(
+        self,
+        pcm_bytes: bytes,
+        duration_sec: float,
+        language: Optional[str] = None,
+        output_opus_path: Optional[str] = None,
+        source_name: Optional[str] = None,
+    ) -> Transcript:
+        """Encodes PCM to 20kbps Opus, transcribes via STT, and purges raw buffer if configured."""
         # 3. Encode to 20kbps Opus
         temp_opus_file: Optional[str] = None
         target_audio_path: str = ""
@@ -173,7 +190,7 @@ class AudioIngestionPipeline:
         Simulates live streaming capture by feeding sequential PCM chunks through VAD.
         Buffers speech, handles silence triggers, and generates final transcript.
         """
-        accumulated: List[bytes] = []
+        total_bytes = 0
 
         if hasattr(self.vad, "reset"):
             self.vad.reset()
@@ -184,12 +201,30 @@ class AudioIngestionPipeline:
             if hasattr(self.vad, "process_chunk"):
                 self.vad.process_chunk(chunk, sample_rate=self.sample_rate)
             self.buffer.write(chunk)
-            accumulated.append(chunk)
+            total_bytes += len(chunk)
 
-        full_pcm = b"".join(accumulated)
-        return self.ingest_pcm(
-            pcm_bytes=full_pcm,
+        if total_bytes == 0:
+            return Transcript(
+                id="stream_session",
+                text="",
+                language=language or "en",
+                duration_sec=0.0,
+            )
+
+        bounded_pcm = self.buffer.read_all()
+        if not bounded_pcm:
+            return Transcript(
+                id="stream_session",
+                text="",
+                language=language or "en",
+                duration_sec=0.0,
+            )
+
+        duration_sec = len(bounded_pcm) / (self.sample_rate * 2)
+        return self._encode_and_transcribe(
+            pcm_bytes=bounded_pcm,
+            duration_sec=duration_sec,
             language=language,
             output_opus_path=output_opus_path,
-            source_name="stream_session"
+            source_name="stream_session",
         )

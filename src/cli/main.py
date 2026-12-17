@@ -5,22 +5,16 @@ Zero external CLI dependencies (pure argparse), fast startup (< 30ms).
 """
 
 import argparse
-import http.server
 import json
 import os
-import socketserver
 import sys
 from datetime import datetime
-
-from src.core.algorithmic_extractor import AlgorithmicPipeline, extract_summary
-from src.core.models import ActionItem, Note
-from src.visual.bright_hybrid_engine import BrightInfographicEngine, export_bright_scenarios
-from src.visual.scenarios import SCENARIO_DATA
-from src.visual.templates import TemplateEngine, TemplateFactory
 
 
 def handle_extract(args: argparse.Namespace) -> None:
     """Extract action items, keywords, and mindmap markdown from a transcript."""
+    from src.core.algorithmic_extractor import AlgorithmicPipeline
+
     text = ""
     if os.path.exists(args.input):
         with open(args.input, "r", encoding="utf-8") as f:
@@ -58,6 +52,9 @@ def handle_extract(args: argparse.Namespace) -> None:
 
 def handle_visualize(args: argparse.Namespace) -> None:
     """Generate SVG infographic for a given scenario or export all scenarios."""
+    from src.visual.scenarios import SCENARIO_DATA
+    from src.visual.templates import TemplateEngine, TemplateFactory
+
     out_dir = args.output or os.path.join(os.getcwd(), "output", "visual")
     os.makedirs(out_dir, exist_ok=True)
     template_choice = getattr(args, "template", "auto")
@@ -99,6 +96,7 @@ def handle_visualize(args: argparse.Namespace) -> None:
 
 def handle_benchmark(args: argparse.Namespace) -> None:
     """Run multilingual benchmark across HU, EN, DE, ES conversational datasets."""
+    from src.core.algorithmic_extractor import AlgorithmicPipeline
     from tests.fixtures.transcripts import BENCHMARK_SAMPLES
 
     pipeline = AlgorithmicPipeline()
@@ -130,6 +128,9 @@ def handle_benchmark(args: argparse.Namespace) -> None:
 
 def handle_serve(args: argparse.Namespace) -> None:
     """Start local web server serving interactive visualizer."""
+    import http.server
+    import socketserver
+
     web_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "web")
     if not os.path.isdir(web_dir):
         print(f"Error: Web studio directory not found at '{web_dir}'", file=sys.stderr)
@@ -182,6 +183,8 @@ def handle_ingest_audio(args: argparse.Namespace) -> None:
             "audio_file_path": transcript.audio_file_path
         }
         if args.extract:
+            from src.core.algorithmic_extractor import AlgorithmicPipeline
+
             extractor = AlgorithmicPipeline()
             actions = extractor.extract_action_items(transcript.text, transcript.language)
             keywords = extractor.extract_keywords(transcript.text, transcript.language)
@@ -205,6 +208,8 @@ def handle_ingest_audio(args: argparse.Namespace) -> None:
             print(f"  [{seg.start_sec:.1f}s - {seg.end_sec:.1f}s] {seg.speaker}: {seg.text}")
 
     if args.extract:
+        from src.core.algorithmic_extractor import AlgorithmicPipeline
+
         extractor = AlgorithmicPipeline()
         actions = extractor.extract_action_items(transcript.text, transcript.language)
         keywords = extractor.extract_keywords(transcript.text, transcript.language)
