@@ -6,6 +6,7 @@ Syncs notes, reflections, and extracted commitments to /home/strider/Cephalo.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -40,8 +41,13 @@ class CephaloSync:
         """Formats a Note into Cephalo-compatible Markdown file with YAML frontmatter."""
         out_dir = target_dir or os.path.join(self.cephalo_root, "vault", "reflections")
         os.makedirs(out_dir, exist_ok=True)
-        fname = f"{note.created_at.strftime('%Y-%m-%d')}_{note.id}.md"
+        safe_id = re.sub(r"[^A-Za-z0-9_-]+", "_", str(note.id)).strip("_-") or "note"
+        fname = f"{note.created_at.strftime('%Y-%m-%d')}_{safe_id}.md"
         out_path = os.path.join(out_dir, fname)
+        real_dir = os.path.realpath(out_dir)
+        real_out = os.path.realpath(out_path)
+        if not real_out.startswith(real_dir + os.sep):
+            raise ValueError(f"Unsafe note export path: {out_path}")
 
         lines = [
             "---",

@@ -48,6 +48,16 @@ class TestVisualEngine(unittest.TestCase):
         self.assertIn("<circle cx=\"50\" cy=\"50\" r=\"12\"", avatar)
         self.assertIn(">G</text>", avatar)
 
+    def test_svg_utils_xml_escaping(self) -> None:
+        """Test render_pill and render_avatar escape XML special characters."""
+        pill = render_pill(0, 0, '<script>&"\'', "#fff", "#000")
+        self.assertNotIn("<script>", pill)
+        self.assertIn("&lt;script&gt;&amp;&quot;&#x27;", pill)
+
+        avatar = render_avatar(10, 10, 8, "<A&B>", "#000")
+        self.assertNotIn("<A&B>", avatar)
+        self.assertIn("&lt;A&amp;B&gt;", avatar)
+
 
 if __name__ == "__main__":
     unittest.main()

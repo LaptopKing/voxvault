@@ -5,6 +5,7 @@ Provides reusable components for Bento grids, curved cubic bezier conduits,
 badges, shadows, and typography for Track 3 template specializations.
 """
 
+import html
 from typing import List, Optional, Tuple, Dict, Any
 
 
@@ -73,7 +74,7 @@ def render_pill(
         f'<g transform="translate({x}, {y})">'
         f'<rect width="{width}" height="{height}" rx="{rx}" fill="{bg_color}"/>'
         f'<text x="{width / 2.0}" y="{height / 2.0 + (font_size * 0.35)}" '
-        f'font-size="{font_size}" font-weight="{font_weight}" fill="{text_color}" text-anchor="middle">{text}</text>'
+        f'font-size="{font_size}" font-weight="{font_weight}" fill="{text_color}" text-anchor="middle">{html.escape(str(text), quote=True)}</text>'
         f'</g>'
     )
 
@@ -87,7 +88,7 @@ def render_avatar(
         f'<g>'
         f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="{bg_color}"/>'
         f'<text x="{cx}" y="{cy + (radius * 0.38)}" font-size="{radius * 0.9}" '
-        f'font-weight="900" fill="{text_color}" text-anchor="middle">{initial}</text>'
+        f'font-weight="900" fill="{text_color}" text-anchor="middle">{html.escape(str(initial), quote=True)}</text>'
         f'</g>'
     )
 

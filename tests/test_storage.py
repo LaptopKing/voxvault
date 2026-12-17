@@ -68,6 +68,22 @@ class TestStorageVault(unittest.TestCase):
             self.assertIn("Benchmark 20kbps Opus", content)
             self.assertIn("voxvault", content)
 
+    def test_cephalo_export_sanitizes_traversal_note_id(self) -> None:
+        """Test export_note_to_markdown sanitizes path traversal characters in note.id."""
+        tmp_dir = tempfile.mkdtemp()
+        sync = CephaloSync(cephalo_root=tmp_dir)
+        note = Note(
+            id="../../evil/../../payload",
+            title="Traversal Test",
+            language="en",
+            category="Solo Thinking",
+            transcript="Testing path sanitization.",
+        )
+        out_file = sync.export_note_to_markdown(note, target_dir=tmp_dir)
+        self.assertTrue(os.path.exists(out_file))
+        self.assertTrue(os.path.realpath(out_file).startswith(os.path.realpath(tmp_dir) + os.sep))
+        self.assertNotIn("..", os.path.basename(out_file))
+
 
 if __name__ == "__main__":
     unittest.main()

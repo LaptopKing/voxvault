@@ -131,11 +131,14 @@ def handle_benchmark(args: argparse.Namespace) -> None:
 def handle_serve(args: argparse.Namespace) -> None:
     """Start local web server serving interactive visualizer."""
     web_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "web")
+    if not os.path.isdir(web_dir):
+        print(f"Error: Web studio directory not found at '{web_dir}'", file=sys.stderr)
+        sys.exit(1)
     os.chdir(web_dir)
     port = args.port or 8080
     handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("", port), handler) as httpd:
-        print(f"🌐 Visual Studio server running at http://localhost:{port}")
+    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+        print(f"🌐 Visual Studio server running at http://127.0.0.1:{port}")
         print("Press Ctrl+C to stop.")
         try:
             httpd.serve_forever()
