@@ -59,10 +59,36 @@ class SqliteVault:
                     completed INTEGER DEFAULT 0,
                     FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE
                 );
-
+            """)
+            self._migrate_schema(conn)
+            conn.executescript("""
                 CREATE INDEX IF NOT EXISTS idx_notes_created_at ON notes(created_at);
                 CREATE INDEX IF NOT EXISTS idx_action_items_note_id ON action_items(note_id);
             """)
+
+    def _migrate_schema(self, conn: sqlite3.Connection) -> None:
+        """Idempotently add missing columns when opening legacy SQLite vaults."""
+        note_cols = {row["name"] for row in conn.execute("PRAGMA table_info(notes)").fetchall()}
+        for col, ddl in (
+            ("summary", "TEXT"),
+            ("mindmap_markdown", "TEXT"),
+            ("infographic_svg", "TEXT"),
+            ("audio_path", "TEXT"),
+            ("created_at", "TIMESTAMP"),
+            ("metadata_json", "TEXT"),
+        ):
+            if col not in note_cols:
+                conn.execute(f"ALTER TABLE notes ADD COLUMN {col} {ddl}")
+
+        action_cols = {row["name"] for row in conn.execute("PRAGMA table_info(action_items)").fetchall()}
+        for col, ddl in (
+            ("owner", "TEXT"),
+            ("deadline", "TEXT"),
+            ("priority", "TEXT DEFAULT 'NORMAL'"),
+            ("completed", "INTEGER DEFAULT 0"),
+        ):
+            if col not in action_cols:
+                conn.execute(f"ALTER TABLE action_items ADD COLUMN {col} {ddl}")
 
     def save_note(self, note: Note) -> None:
         """Insert or replace a note and its action items."""
@@ -119,8 +145,24 @@ class SqliteVault:
                 for ar in action_rows
             ]
 
-            meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
-            created = datetime.fromisoformat(row["created_at"]) if row["created_at"] else datetime.now(timezone.utc)
+            meta: Dict[str, Any] = {}
+            if row["metadata_json"]:
+                try:
+                    parsed_meta = json.loads(row["metadata_json"])
+                    if isinstance(parsed_meta, dict):
+                        meta = parsed_meta
+                except (ValueError, TypeError):
+                    meta = {}
+
+            created = datetime.now(timezone.utc)
+            if row["created_at"]:
+                try:
+                    ts_str = str(row["created_at"]).strip()
+                    if ts_str.endswith("Z"):
+                        ts_str = ts_str[:-1] + "+00:00"
+                    created = datetime.fromisoformat(ts_str)
+                except (ValueError, TypeError):
+                    created = datetime.now(timezone.utc)
 
             return Note(
                 id=row["id"],

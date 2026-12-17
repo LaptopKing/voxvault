@@ -139,6 +139,63 @@ class TestStorageVault(unittest.TestCase):
             ).fetchone()[0]
             self.assertEqual(after, 0)
 
+    def test_legacy_schema_migration_and_corrupt_metadata_recovery(self) -> None:
+        """Test opening an old minimal-schema DB auto-migrates columns and tolerates corrupt JSON/timestamps."""
+        import sqlite3
+
+        legacy_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        legacy_path = legacy_file.name
+        legacy_file.close()
+        try:
+            conn = sqlite3.connect(legacy_path)
+            conn.executescript("""
+                CREATE TABLE notes (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    language TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    transcript TEXT NOT NULL
+                );
+                CREATE TABLE action_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    note_id TEXT NOT NULL,
+                    task_text TEXT NOT NULL
+                );
+                INSERT INTO notes (id, title, language, category, transcript)
+                VALUES ('legacy-1', 'Old Note', 'en', 'Solo', 'Legacy transcript');
+                INSERT INTO action_items (note_id, task_text) VALUES ('legacy-1', 'Follow up');
+            """)
+            conn.commit()
+            conn.close()
+
+            migrated_vault = SqliteVault(legacy_path)
+            loaded = migrated_vault.get_note("legacy-1")
+            self.assertIsNotNone(loaded)
+            self.assertEqual(loaded.title, "Old Note")
+            self.assertEqual(loaded.action_items[0].text, "Follow up")
+
+            # Inject corrupt metadata_json and both Z-suffixed and invalid timestamps
+            with migrated_vault._get_connection() as c:
+                c.execute(
+                    "UPDATE notes SET metadata_json = ?, created_at = ? WHERE id = ?",
+                    ("{bad json", "2026-12-01T09:30:00Z", "legacy-1"),
+                )
+            z_note = migrated_vault.get_note("legacy-1")
+            self.assertEqual(z_note.metadata, {})
+            self.assertEqual(z_note.created_at.year, 2026)
+
+            with migrated_vault._get_connection() as c:
+                c.execute(
+                    "UPDATE notes SET metadata_json = ?, created_at = ? WHERE id = ?",
+                    ("[1, 2]", "not-a-date", "legacy-1"),
+                )
+            bad_note = migrated_vault.get_note("legacy-1")
+            self.assertEqual(bad_note.metadata, {})
+            self.assertIsNotNone(bad_note.created_at)
+        finally:
+            if os.path.exists(legacy_path):
+                os.remove(legacy_path)
+
 
 if __name__ == "__main__":
     unittest.main()
