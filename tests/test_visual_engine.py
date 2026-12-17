@@ -95,6 +95,39 @@ class TestVisualEngine(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertNotIn("Traceback", proc.stdout + proc.stderr)
 
+    def test_cli_binary_extract_and_invalid_serve_port_exit_cleanly(self) -> None:
+        """Test CLI extract on non-UTF-8 file and serve with invalid ports exit cleanly."""
+        import os
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
+            tf.write(b"\xff\xfe\x00\x80invalid-utf8")
+            bin_path = tf.name
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-m", "src.cli.main", "extract", bin_path],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertNotIn("Traceback", proc.stdout + proc.stderr)
+        finally:
+            if os.path.exists(bin_path):
+                os.remove(bin_path)
+
+        for bad_port in ("0", "70000"):
+            proc = subprocess.run(
+                [sys.executable, "-m", "src.cli.main", "serve", "--port", bad_port],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertNotIn("Traceback", proc.stdout + proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

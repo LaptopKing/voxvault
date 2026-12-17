@@ -671,7 +671,11 @@ def build_studio():
     function renderCurrentView() {{
       if (currentMode === 'infographic') {{
         const stage = document.getElementById('canvas-stage');
-        stage.innerHTML = getCurrentSVG();
+        const doc = new DOMParser().parseFromString(getCurrentSVG(), 'image/svg+xml');
+        const svgEl = doc.documentElement;
+        if (svgEl && svgEl.tagName.toLowerCase() === 'svg' && !doc.querySelector('parsererror')) {{
+          stage.replaceChildren(document.importNode(svgEl, true));
+        }}
       }} else {{
         renderD3Tree(MARKDOWNS[currentScenario]);
       }}

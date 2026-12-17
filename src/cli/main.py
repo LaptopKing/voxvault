@@ -21,8 +21,12 @@ def handle_extract(args: argparse.Namespace) -> None:
         print(f"Error: Expected a transcript file or text string, got directory '{args.input}'", file=sys.stderr)
         sys.exit(1)
     if os.path.isfile(args.input):
-        with open(args.input, "r", encoding="utf-8") as f:
-            text = f.read()
+        try:
+            with open(args.input, "r", encoding="utf-8") as f:
+                text = f.read()
+        except (UnicodeDecodeError, OSError) as exc:
+            print(f"Error: Failed to read transcript file '{args.input}': {exc}", file=sys.stderr)
+            sys.exit(1)
     else:
         text = args.input
 
@@ -139,16 +143,23 @@ def handle_serve(args: argparse.Namespace) -> None:
     if not os.path.isdir(web_dir):
         print(f"Error: Web studio directory not found at '{web_dir}'", file=sys.stderr)
         sys.exit(1)
+    port = 8080 if args.port is None else args.port
+    if port < 1 or port > 65535:
+        print(f"Error: Invalid port {port}. Must be between 1 and 65535.", file=sys.stderr)
+        sys.exit(1)
     os.chdir(web_dir)
-    port = args.port or 8080
     handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
-        print(f"🌐 Visual Studio server running at http://127.0.0.1:{port}")
-        print("Press Ctrl+C to stop.")
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\nShutting down server.")
+    try:
+        with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+            print(f"🌐 Visual Studio server running at http://127.0.0.1:{port}")
+            print("Press Ctrl+C to stop.")
+            try:
+                httpd.serve_forever()
+            except KeyboardInterrupt:
+                print("\nShutting down server.")
+    except OSError as exc:
+        print(f"Error: Failed to start server on 127.0.0.1:{port}: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 def handle_ingest_audio(args: argparse.Namespace) -> None:

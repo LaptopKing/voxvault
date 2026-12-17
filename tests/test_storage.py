@@ -110,6 +110,35 @@ class TestStorageVault(unittest.TestCase):
         self.assertNotIn("cdn.jsdelivr.net", html)
         self.assertNotIn('<script src="http', html)
 
+    def test_web_studio_has_no_innerhtml_sinks(self) -> None:
+        """Test build_web_studio.py and web/index.html have no innerHTML sinks."""
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for rel in ("scripts/build_web_studio.py", "web/index.html"):
+            with open(os.path.join(repo_root, rel), "r", encoding="utf-8") as f:
+                self.assertNotIn(".innerHTML", f.read(), f"Found .innerHTML in {rel}")
+
+    def test_sqlite_vault_enforces_foreign_keys_cascade(self) -> None:
+        """Test deleting a note from SQLite cascades and deletes its action_items."""
+        note = Note(
+            id="fk-test-01",
+            title="FK Cascade Test",
+            language="en",
+            category="Test",
+            transcript="Testing foreign key cascade.",
+            action_items=[ActionItem(text="Verify cascade delete")],
+        )
+        self.vault.save_note(note)
+        with self.vault._get_connection() as conn:
+            before = conn.execute(
+                "SELECT COUNT(*) FROM action_items WHERE note_id = ?", ("fk-test-01",)
+            ).fetchone()[0]
+            self.assertEqual(before, 1)
+            conn.execute("DELETE FROM notes WHERE id = ?", ("fk-test-01",))
+            after = conn.execute(
+                "SELECT COUNT(*) FROM action_items WHERE note_id = ?", ("fk-test-01",)
+            ).fetchone()[0]
+            self.assertEqual(after, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
