@@ -17,6 +17,30 @@
 
 ---
 
+## See It in Action
+
+![VoxVault Bright Bento Infographic](docs/bento_preview.svg)
+
+```text
+$ python3 -m src.cli.main extract "Alice: We must keep all audio local for GDPR audit. Bob: I will benchmark whisper.cpp tiny by Friday noon." --lang en --title "Compliance Sync" --save --svg poster.svg
+
+🎙️ === Compliance Sync (EN) ===
+
+🔑 Top Keywords: alice, must, keep, all, audio, local
+
+🎯 Action Items (2):
+  1. Alice: We must keep all audio local for GDPR audit.
+  2. Bob: I will benchmark whisper.cpp tiny by Friday noon.
+
+🎨 Bento SVG (client_meeting): poster.svg
+💾 Saved to vault: note-20261223-110620-07f895 (voxvault.db)
+
+$ python3 -m src.cli.main vault search "whisper"
+[EN] note-20261223-110620-07f895 | Compliance Sync (2 actions) | 2026-12-23T11:06:20.979430+00:00
+```
+
+---
+
 ## 🏛️ Architecture
 
 ```mermaid
@@ -82,17 +106,27 @@ Verify that your local system achieves < 2ms extraction latency:
 python3 -m src.cli.main benchmark
 ```
 
-### 3. Extract Actions from a Spoken Transcript
+### 3. Extract Actions, Save to Vault & Synthesize a Bento Poster
 ```bash
 # Hungarian voice note
 python3 -m src.cli.main extract "Meg kell írnom az Opus tömörítőt péntekig." --lang hu
 
-# English meeting note
-python3 -m src.cli.main extract "We need to deploy the staging server by tomorrow noon." --lang en
+# English meeting note -> extract + save to SQLite Vault + export Bright Bento SVG
+python3 -m src.cli.main extract "Alice: We must keep audio local. Bob: I will ship the staging server by tomorrow noon." \
+  --lang en --title "Staging Sync" --save --svg output/staging.svg
+
+# Search and inspect saved notes in the local SQLite Vault
+python3 -m src.cli.main vault list
+python3 -m src.cli.main vault search "staging"
+python3 -m src.cli.main vault export <note_id> --svg output/reexport.svg
 ```
 
 ### 4. Generate Bright Infographic Posters
 ```bash
+# Synthesize a Bento SVG directly from any custom transcript text
+python3 -m src.cli.main visualize --text "Sprint planning backlog. Blocker: Opus latency. I will fix it by Thursday." \
+  --lang en --title "Sprint 44" --output output/sprint44.svg
+
 # Generate a specific scenario SVG
 python3 -m src.cli.main visualize --scenario hu_phone_call --output output/visual
 
@@ -100,10 +134,11 @@ python3 -m src.cli.main visualize --scenario hu_phone_call --output output/visua
 python3 -m src.cli.main visualize --all --output output/visual
 ```
 
-### 5. Launch the Interactive Web Studio
+### 5. Launch the Interactive Web Studio (with Live Composer & Vault)
 ```bash
 python3 -m src.cli.main serve --port 8080
-# Open http://localhost:8080 in your browser to inspect interactive Bento layouts and Markmaps
+# Open http://127.0.0.1:8080 and click "✨ Try Your Own Note" to synthesize any transcript live
+# Local API: POST /api/synthesize | GET /api/notes?q=... | GET /api/notes/<id>
 ```
 
 ---
@@ -140,7 +175,7 @@ Run the automated test suite:
 ```bash
 PYTHONPATH=. python3 -m unittest discover tests
 ```
-*Current test suite: 12 tests passing in < 0.01 seconds.*
+*Current test suite: 60 tests passing in < 2 seconds.*
 
 ---
 

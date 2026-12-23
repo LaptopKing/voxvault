@@ -20,6 +20,7 @@ from src.visual.templates import (
     TemplateEngine,
     escape_xml,
 )
+from src.visual.transcript_adapter import build_infographic_data, synthesize_from_text
 
 __all__ = [
     "BrightInfographicEngine",
@@ -38,4 +39,6 @@ __all__ = [
     "TemplateFactory",
     "TemplateEngine",
     "escape_xml",
+    "build_infographic_data",
+    "synthesize_from_text",
 ]

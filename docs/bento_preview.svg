@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;">
+  <defs>
+    <!-- Soft Warm Light Gradients -->
+    <radialGradient id="canvasGlow" cx="20%" cy="15%" r="85%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#faf9f5"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </radialGradient>
+
+    <linearGradient id="heroBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+
+    <linearGradient id="coralBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+
+    <linearGradient id="cyanBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <linearGradient id="amberBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <linearGradient id="emeraldBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+
+    <linearGradient id="purpleBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+
+    <!-- Clean Elevation Shadows -->
+    <filter id="softCardShadow" x="-8%" y="-6%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.05"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.04"/>
+    </filter>
+
+    <filter id="badgeShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+
+    <!-- Marker Arrowheads -->
+    <marker id="arrowCoral" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrowEmerald" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowIndigo" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#4f46e5"/>
+    </marker>
+
+    <!-- Subtle Dot Matrix -->
+    <pattern id="lightGridDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#cbd5e1" opacity="0.6"/>
+    </pattern>
+  </defs>
+  <!-- CANVAS BACKGROUND -->
+  <rect width="1280" height="800" fill="url(#canvasGlow)"/>
+  <rect width="1280" height="800" fill="url(#lightGridDots)"/>
+  <circle cx="180" cy="180" r="160" fill="#dbeafe" opacity="0.4" filter="blur(70px)"/>
+  <circle cx="680" cy="200" r="150" fill="#ffe4e6" opacity="0.45" filter="blur(70px)"/>
+  <circle cx="680" cy="560" r="150" fill="#e0f2fe" opacity="0.45" filter="blur(70px)"/>
+  <circle cx="1090" cy="380" r="170" fill="#fef3c7" opacity="0.45" filter="blur(70px)"/>
+  <!-- TOP HEADER -->
+  <g transform="translate(48, 24)">
+    <rect x="0" y="0" width="250" height="30" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="14" y="20" font-size="11.5" font-weight="800" fill="#1d4ed8" letter-spacing="0.4">⚡ TEAM SPRINT SYNC • ARCHITECTURE</text>
+    <text x="268" y="20" font-size="12.5" font-weight="600" fill="#64748b">Időtartam: <tspan font-weight="700" fill="#334155">05:20</tspan> • Dátum: <tspan font-weight="700" fill="#334155">Nov 9, 2026</tspan> • Vault: <tspan font-weight="700" fill="#0284c7">Cephalo Agile Board</tspan></text>
+    <rect x="990" y="0" width="242" height="30" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1111" y="20" font-size="11" font-weight="800" fill="#475569" text-anchor="middle" letter-spacing="0.5">SPRINT PLANNING &amp; TECHNICAL SYNC</text>
+  </g>
+  <!-- RELATIONAL CONDUITS -->
+  <path d="M 402 230 C 427.0 230, 427.0 195, 452 195" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowCyan)"/>
+  <g transform="translate(427.0, 212.5)" filter="url(#badgeShadow)">
+    <rect x="-72.0" y="-10.0" width="144" height="20" rx="10.0" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+    <text x="0" y="4" font-size="9" font-weight="800" fill="#0369a1" text-anchor="middle">SPRINT GOALS ➔</text>
+  </g>
+  <path d="M 402 520 C 427.0 520, 427.0 540, 452 540" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowIndigo)"/>
+  <g transform="translate(427.0, 530.0)" filter="url(#badgeShadow)">
+    <rect x="-76.0" y="-10.0" width="152" height="20" rx="10.0" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+    <text x="0" y="4" font-size="9" font-weight="800" fill="#4338ca" text-anchor="middle">PIPELINE FLOW</text>
+  </g>
+  <path d="M 882 540 C 897.0 540, 897.0 440, 912 440" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowCoral)"/>
+  <g transform="translate(897.0, 490.0)" filter="url(#badgeShadow)">
+    <rect x="-78.0" y="-10.0" width="156" height="20" rx="10.0" fill="#ffffff" stroke="#fecdd3" stroke-width="1.5"/>
+    <text x="0" y="4" font-size="9" font-weight="800" fill="#be123c" text-anchor="middle">KOCKÁZATOK &amp; BLOKKOLÓK ➔</text>
+  </g>
+  <!-- HERO HUB: SPRINT GOAL -->
+  <g transform="translate(48, 70)" filter="url(#softCardShadow)">
+    <rect width="354" height="668" rx="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <path d="M 0 20 Q 0 0 20 0 L 334 0 Q 354 0 354 20 L 354 8 L 0 8 Z" fill="url(#heroBarGrad)"/>
+
+    <g transform="translate(24, 24)">
+      <rect width="160" height="24" rx="6" fill="#eff6ff"/>
+      <circle cx="12" cy="12" r="5" fill="#3b82f6"/>
+      <text x="24" y="16" font-size="10.5" font-weight="800" fill="#1d4ed8" letter-spacing="0.6">SPRINT KÖZPONT</text>
+      
+      <text x="0" y="52" font-size="19" font-weight="900" fill="#0f172a" letter-spacing="-0.4">On-Device Capture Pipeline</text>
+      <text x="0" y="74" font-size="12.5" font-weight="700" fill="#2563eb">Architecture Sync &amp; Sprint Deliverables</text>
+      <text x="0" y="96" font-size="11.5" font-weight="500" fill="#64748b">Technical alignment on local database selection,</text>
+      <text x="0" y="112" font-size="11.5" font-weight="500" fill="#64748b">embedding models, and platform deliverables.</text>
+    </g>
+    <!-- Sprint Pod Facilitators -->
+    <g transform="translate(24, 168)">
+      <text x="0" y="10" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="0.8">SPRINT VEZETŐK</text>
+      <g transform="translate(0, 22)">
+        <rect width="306" height="56" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <circle cx="28" cy="28" r="16" fill="#3b82f6"/>
+        <text x="28" y="33" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">A</text>
+        <text x="54" y="23" font-size="12.5" font-weight="800" fill="#0f172a">Alex (Platform Lead)</text>
+        <text x="54" y="41" font-size="11" font-weight="600" fill="#2563eb">Native Swift &amp; Kotlin background audio recorder</text>
+      </g>
+      <g transform="translate(0, 88)">
+        <rect width="306" height="56" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <circle cx="28" cy="28" r="16" fill="#ec4899"/>
+        <text x="28" y="33" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">S</text>
+        <text x="54" y="23" font-size="12.5" font-weight="800" fill="#0f172a">Sarah (UI &amp; Visualization Lead)</text>
+        <text x="54" y="41" font-size="11" font-weight="600" fill="#2563eb">Lightweight Markmap SVG wrapper in WebView</text>
+      </g>
+    </g>
+    <!-- Sprint Objective Card -->
+    <g transform="translate(24, 342)">
+      <rect width="306" height="142" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+      <rect x="14" y="14" width="124" height="20" rx="4" fill="#dbeafe"/>
+      <text x="76" y="28" font-size="9.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">CORE ARCHITECTURE</text>
+      <text x="14" y="56" font-size="14.5" font-weight="900" fill="#0f172a">SQLite + sqlite-vec Chosen</text>
+      <text x="14" y="78" font-size="11.5" font-weight="500" fill="#334155">Chroma daemon overhead (180MB RAM)</text>
+      <text x="14" y="96" font-size="11.5" font-weight="500" fill="#334155">discarded. SQLite extension takes barely</text>
+      <text x="14" y="114" font-size="11.5" font-weight="500" fill="#334155">4MB RAM with 3ms hybrid FTS5 searches.</text>
+      <text x="14" y="132" font-size="11.5" font-weight="800" fill="#0284c7">➔ 45x lighter than dedicated vector stores</text>
+    </g>
+    <!-- Velocity Metrics -->
+    <g transform="translate(24, 506)">
+      <text x="0" y="10" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="0.8">SPRINT VELOCITY</text>
+      <g transform="translate(0, 22)">
+        <rect width="96" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="48" y="26" font-size="16" font-weight="900" fill="#38bdf8" text-anchor="middle">4 MB</text>
+        <text x="48" y="42" font-size="9" font-weight="800" fill="#64748b" text-anchor="middle">RAM OVERHEAD</text>
+      </g>
+      <g transform="translate(105, 22)">
+        <rect width="96" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="48" y="26" font-size="16" font-weight="900" fill="#34d399" text-anchor="middle">3 ms</text>
+        <text x="48" y="42" font-size="9" font-weight="800" fill="#64748b" text-anchor="middle">HYBRID FTS5</text>
+      </g>
+      <g transform="translate(210, 22)">
+        <rect width="96" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="48" y="26" font-size="16" font-weight="900" fill="#fbbf24" text-anchor="middle">23 MB</text>
+        <text x="48" y="42" font-size="9" font-weight="800" fill="#64748b" text-anchor="middle">EMBEDDING MODEL</text>
+      </g>
+    </g>
+    <!-- Vault Footer Chip -->
+    <g transform="translate(24, 608)">
+      <rect width="306" height="38" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+      <circle cx="20" cy="19" r="5" fill="#16a34a"/>
+      <text x="34" y="23" font-size="11" font-weight="700" fill="#15803d">Agilis Feladatkatalógus</text>
+      <text x="292" y="23" font-size="10.5" font-weight="800" fill="#0284c7" text-anchor="end">#sqlite-vec #fts5-hybrid</text>
+    </g>
+  </g>
+  <!-- PRIORITY DELIVERABLES ISLAND -->
+  <g transform="translate(452, 70)" filter="url(#softCardShadow)">
+    <rect width="430" height="314" rx="20" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+    <path d="M 0 20 Q 0 0 20 0 L 410 0 Q 430 0 430 20 L 430 8 L 0 8 Z" fill="url(#cyanBarGrad)"/>
+
+    <g transform="translate(24, 20)">
+      <circle cx="14" cy="14" r="14" fill="#e0f2fe"/>
+      <text x="14" y="19" font-size="14" font-weight="900" text-anchor="middle">📦</text>
+      <text x="38" y="19" font-size="13" font-weight="900" fill="#0369a1" letter-spacing="0.3">BENCHMARKS &amp; SELECTION GATES</text>
+      <rect x="290" y="3" width="102" height="22" rx="6" fill="#e0f2fe"/>
+      <text x="341" y="17" font-size="10" font-weight="800" fill="#0284c7" text-anchor="middle">DECIDED</text>
+    </g>
+    <g transform="translate(20, 60)">
+      <rect width="390" height="110" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+      <rect x="14" y="14" width="30" height="30" rx="8" fill="#e0f2fe"/>
+      <text x="29" y="34" font-size="15" font-weight="900" text-anchor="middle">📦</text>
+      <text x="54" y="27" font-size="13.5" font-weight="800" fill="#0f172a">Zero External Vector Daemons</text>
+      <rect x="250" y="14" width="126" height="20" rx="6" fill="#bae6fd"/>
+      <text x="313" y="27" font-size="9" font-weight="800" fill="#0369a1" text-anchor="middle">4MB VS 180MB RAM</text>
+      <text x="54" y="47" font-size="11.5" font-weight="700" fill="#0284c7">Chroma and LanceDB rejected for on-device.</text>
+      <text x="54" y="66" font-size="11.5" font-weight="500" fill="#475569">SQLite with in-process sqlite-vec C extension</text>
+      <text x="54" y="84" font-size="11.5" font-weight="500" fill="#475569">runs without background daemons or socket locks.</text>
+    </g>
+    <g transform="translate(20, 184)">
+      <rect width="390" height="110" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+      <rect x="14" y="14" width="30" height="30" rx="8" fill="#e0f2fe"/>
+      <text x="29" y="34" font-size="15" font-weight="900" text-anchor="middle">🌐</text>
+      <text x="54" y="27" font-size="13.5" font-weight="800" fill="#0f172a">Standardized Multilingual Embeddings</text>
+      <rect x="250" y="14" width="126" height="20" rx="6" fill="#bae6fd"/>
+      <text x="313" y="27" font-size="9" font-weight="800" fill="#0369a1" text-anchor="middle">23MB INT8 QUANT</text>
+      <text x="54" y="47" font-size="11.5" font-weight="700" fill="#0284c7">all-MiniLM-L6-v2 (EN) &amp; paraphrase-multilingual.</text>
+      <text x="54" y="66" font-size="11.5" font-weight="500" fill="#475569">Ultra-compact vector weights fit comfortably</text>
+      <text x="54" y="84" font-size="11.5" font-weight="500" fill="#475569">in low-end smartphone application bundles.</text>
+    </g>
+  </g>
+  <!-- TECHNICAL DEBT & ENABLERS ISLAND -->
+  <g transform="translate(452, 414)" filter="url(#softCardShadow)">
+    <rect width="430" height="324" rx="20" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+    <path d="M 0 20 Q 0 0 20 0 L 410 0 Q 430 0 430 20 L 430 8 L 0 8 Z" fill="url(#purpleBarGrad)"/>
+
+    <g transform="translate(24, 20)">
+      <circle cx="14" cy="14" r="14" fill="#ede9fe"/>
+      <text x="14" y="19" font-size="14" font-weight="900" text-anchor="middle">🛠️</text>
+      <text x="38" y="19" font-size="13" font-weight="900" fill="#5b21b6" letter-spacing="0.3">CAPTURE TO INDEXING PIPELINE</text>
+      <rect x="278" y="3" width="104" height="22" rx="6" fill="#ede9fe"/>
+      <text x="330" y="17" font-size="10" font-weight="800" fill="#6d28d9" text-anchor="middle">4 STAGE STACK</text>
+    </g>
+    <g transform="translate(20, 54)">
+      <rect width="390" height="54" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+      <circle cx="26" cy="27" r="13" fill="#7c3aed"/>
+      <text x="26" y="32" font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="48" y="22" font-size="12.5" font-weight="800" fill="#0f172a">Audio Ring Buffer</text>
+      <text x="48" y="40" font-size="11" font-weight="500" fill="#475569">Swift/Kotlin 20kbps Opus circular capture</text>
+    </g>
+    <path d="M 215 108 L 215 118" stroke="#7c3aed" stroke-width="2" stroke-dasharray="2,2"/>
+    <g transform="translate(20, 118)">
+      <rect width="390" height="54" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+      <circle cx="26" cy="27" r="13" fill="#7c3aed"/>
+      <text x="26" y="32" font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="48" y="22" font-size="12.5" font-weight="800" fill="#0f172a">WhisperKit CoreML ANE</text>
+      <text x="48" y="40" font-size="11" font-weight="500" fill="#475569">1.2s local transcription on iPhone Neural Engine</text>
+    </g>
+    <path d="M 215 172 L 215 182" stroke="#7c3aed" stroke-width="2" stroke-dasharray="2,2"/>
+    <g transform="translate(20, 182)">
+      <rect width="390" height="54" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+      <circle cx="26" cy="27" r="13" fill="#7c3aed"/>
+      <text x="26" y="32" font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle">3</text>
+      <text x="48" y="22" font-size="12.5" font-weight="800" fill="#0f172a">Qwen 0.5B Extraction</text>
+      <text x="48" y="40" font-size="11" font-weight="500" fill="#475569">Deterministic Markdown headings and tasks</text>
+    </g>
+    <path d="M 215 236 L 215 246" stroke="#7c3aed" stroke-width="2" stroke-dasharray="2,2"/>
+    <g transform="translate(20, 246)">
+      <rect width="390" height="54" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+      <circle cx="26" cy="27" r="13" fill="#16a34a"/>
+      <text x="26" y="32" font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle">✓</text>
+      <text x="48" y="22" font-size="12.5" font-weight="800" fill="#15803d">SQLite Hybrid Vault</text>
+      <text x="48" y="40" font-size="11" font-weight="500" fill="#166534">FTS5 BM25 text + sqlite-vec cosine distance</text>
+    </g>
+  </g>
+  <!-- BLOCKERS & RISKS ISLAND -->
+  <g transform="translate(912, 70)" filter="url(#softCardShadow)">
+    <rect width="320" height="668" rx="20" fill="#ffffff" stroke="#fecdd3" stroke-width="1.5"/>
+    <path d="M 0 20 Q 0 0 20 0 L 300 0 Q 320 0 320 20 L 320 8 L 0 8 Z" fill="url(#coralBarGrad)"/>
+
+    <g transform="translate(20, 20)">
+      <circle cx="14" cy="14" r="14" fill="#ffe4e6"/>
+      <text x="14" y="19" font-size="14" font-weight="900" text-anchor="middle">🚨</text>
+      <text x="38" y="19" font-size="12.5" font-weight="900" fill="#9f1239" letter-spacing="0.3">SPRINT DELIVERABLES MATRIX</text>
+    </g>
+
+    <g transform="translate(20, 62)">
+      <text x="0" y="10" font-size="10" font-weight="800" fill="#be123c" letter-spacing="0.8">COMMITTED TASKS &amp; DEADLINES</text>
+    </g>
+    <g transform="translate(18, 84)">
+      <rect width="284" height="154" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+      <rect width="5" height="154" rx="2" fill="#16a34a"/>
+      
+      <g transform="translate(16, 16)">
+        <circle cx="10" cy="10" r="11" fill="#16a34a"/>
+        <text x="10" y="15" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">A</text>
+        <text x="28" y="14" font-size="11.5" font-weight="800" fill="#0f172a">ALEX (PLATFORM)</text>
+      </g>
+      
+      <rect x="188" y="13" width="82" height="20" rx="6" fill="#dcfce7"/>
+      <text x="229" y="27" font-size="9" font-weight="800" fill="#15803d" text-anchor="middle">HIGH</text>
+      
+      <text x="16" y="58" font-size="13" font-weight="800" fill="#0f172a">Native Audio Ring Buffer</text>
+      <text x="16" y="78" font-size="11.5" font-weight="500" fill="#475569">Background Opus recorder in Swift &amp;</text>
+      <text x="16" y="94" font-size="11.5" font-weight="500" fill="#475569">Kotlin with circular ring buffer.</text>
+      
+      <g transform="translate(16, 112)">
+        <rect width="252" height="28" rx="6" fill="#ffffff" stroke="#bbf7d0" stroke-width="1"/>
+        <text x="12" y="18" font-size="11" font-weight="800" fill="#16a34a">📅 Wednesday noon</text>
+      </g>
+    </g>
+    <path d="M 160 238 L 160 256" stroke="#16a34a" stroke-width="2" stroke-dasharray="3,3"/>
+    <g transform="translate(18, 256)">
+      <rect width="284" height="154" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+      <rect width="5" height="154" rx="2" fill="#16a34a"/>
+      
+      <g transform="translate(16, 16)">
+        <circle cx="10" cy="10" r="11" fill="#16a34a"/>
+        <text x="10" y="15" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">S</text>
+        <text x="28" y="14" font-size="11.5" font-weight="800" fill="#0f172a">SARAH (UI ARCHITECT)</text>
+      </g>
+      
+      <rect x="188" y="13" width="82" height="20" rx="6" fill="#dcfce7"/>
+      <text x="229" y="27" font-size="9" font-weight="800" fill="#15803d" text-anchor="middle">HIGH</text>
+      
+      <text x="16" y="58" font-size="13" font-weight="800" fill="#0f172a">Markmap SVG Wrapper</text>
+      <text x="16" y="78" font-size="11.5" font-weight="500" fill="#475569">Lightweight HTML/JS wrapper inside</text>
+      <text x="16" y="94" font-size="11.5" font-weight="500" fill="#475569">native WebView for interactive SVG.</text>
+      
+      <g transform="translate(16, 112)">
+        <rect width="252" height="28" rx="6" fill="#ffffff" stroke="#bbf7d0" stroke-width="1"/>
+        <text x="12" y="18" font-size="11" font-weight="800" fill="#16a34a">📅 Thursday morning</text>
+      </g>
+    </g>
+    <path d="M 160 410 L 160 428" stroke="#16a34a" stroke-width="2" stroke-dasharray="3,3"/>
+    <g transform="translate(18, 428)">
+      <rect width="284" height="154" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+      <rect width="5" height="154" rx="2" fill="#e11d48"/>
+      
+      <g transform="translate(16, 16)">
+        <circle cx="10" cy="10" r="11" fill="#e11d48"/>
+        <text x="10" y="15" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">M</text>
+        <text x="28" y="14" font-size="11.5" font-weight="800" fill="#0f172a">MARCUS (SYSTEMS LEAD)</text>
+      </g>
+      
+      <rect x="188" y="13" width="82" height="20" rx="6" fill="#ffe4e6"/>
+      <text x="229" y="27" font-size="9" font-weight="800" fill="#be123c" text-anchor="middle">CRITICAL</text>
+      
+      <text x="16" y="58" font-size="13" font-weight="800" fill="#0f172a">Qwen Prompt Optimization</text>
+      <text x="16" y="78" font-size="11.5" font-weight="500" fill="#475569">Deterministic heading output tuning</text>
+      <text x="16" y="94" font-size="11.5" font-weight="500" fill="#475569">and Thursday 2 PM sprint sync.</text>
+      
+      <g transform="translate(16, 112)">
+        <rect width="252" height="28" rx="6" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+        <text x="12" y="18" font-size="11" font-weight="800" fill="#e11d48">📅 Thursday 14:00</text>
+      </g>
+    </g>
+    <g transform="translate(18, 604)">
+      <rect width="284" height="42" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+      <circle cx="18" cy="21" r="5" fill="#16a34a"/>
+      <text x="32" y="25" font-size="11.5" font-weight="800" fill="#15803d">Sprint commitments locked &amp; assigned ✓</text>
+    </g>
+  </g>
+  <!-- FOOTER -->
+  <g transform="translate(48, 762)">
+    <text x="0" y="14" font-size="11" font-weight="600" fill="#64748b">🔒 100% On-Device Vault • Verified Privacy • Vector-Indexed for Cephalo RAG</text>
+    <text x="1184" y="14" font-size="11" font-weight="800" fill="#94a3b8" text-anchor="end">CEPHALO • SPRINT PLANNING &amp; TECHNICAL SYNC</text>
+  </g>
+</svg>

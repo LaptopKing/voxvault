@@ -186,10 +186,50 @@ class SqliteVault:
             )
 
     def list_notes(self, limit: int = 50) -> List[Dict[str, Any]]:
-        """List recent notes with basic metadata."""
+        """List recent notes with basic metadata and action item counts."""
         with self._get_connection() as conn:
             rows = conn.execute(
-                "SELECT id, title, language, category, created_at FROM notes ORDER BY created_at DESC LIMIT ?",
-                (limit,)
+                """
+                SELECT n.id, n.title, n.language, n.category, n.created_at,
+                       COUNT(a.id) AS action_count
+                FROM notes n
+                LEFT JOIN action_items a ON a.note_id = n.id
+                GROUP BY n.id
+                ORDER BY n.created_at DESC
+                LIMIT ?
+                """,
+                (limit,),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def search_notes(self, query: str, limit: int = 20) -> List[Dict[str, Any]]:
+        """Search notes across title, transcript, summary, category, and action items."""
+        clean_q = (query or "").strip()
+        if not clean_q:
+            return self.list_notes(limit=limit)
+        pattern = f"%{clean_q}%"
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT n.id, n.title, n.language, n.category, n.created_at,
+                       COUNT(DISTINCT a.id) AS action_count
+                FROM notes n
+                LEFT JOIN action_items a ON a.note_id = n.id
+                WHERE n.title LIKE ?
+                   OR n.transcript LIKE ?
+                   OR COALESCE(n.summary, '') LIKE ?
+                   OR n.category LIKE ?
+                   OR COALESCE(a.task_text, '') LIKE ?
+                GROUP BY n.id
+                ORDER BY n.created_at DESC
+                LIMIT ?
+                """,
+                (pattern, pattern, pattern, pattern, pattern, limit),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def delete_note(self, note_id: str) -> bool:
+        """Delete a note by ID (cascades to its action_items). Returns True if removed."""
+        with self._get_connection() as conn:
+            cur = conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+            return cur.rowcount > 0
