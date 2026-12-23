@@ -113,18 +113,24 @@ class SqliteVault:
 
             # Re-insert action items
             conn.execute("DELETE FROM action_items WHERE note_id = ?", (note.id,))
-            for item in note.action_items:
-                conn.execute("""
+            if note.action_items:
+                conn.executemany(
+                    """
                     INSERT INTO action_items (note_id, task_text, owner, deadline, priority, completed)
                     VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    note.id,
-                    item.text,
-                    item.owner,
-                    item.deadline,
-                    item.priority,
-                    1 if item.completed else 0
-                ))
+                    """,
+                    [
+                        (
+                            note.id,
+                            item.text,
+                            item.owner,
+                            item.deadline,
+                            item.priority,
+                            1 if item.completed else 0,
+                        )
+                        for item in note.action_items
+                    ],
+                )
 
     def get_note(self, note_id: str) -> Optional[Note]:
         """Fetch a note by ID."""

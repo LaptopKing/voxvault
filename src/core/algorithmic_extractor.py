@@ -23,6 +23,11 @@ except ImportError:
 from src.core.models import ActionItem, ExtractionResult
 
 
+_TOKEN_RE = re.compile(r'\b[a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰäöüßñÑáéíóúÁÉÍÓÚ]+\b')
+_SENTENCE_SPLIT_RE = re.compile(r'(?<=[.!?])\s+')
+_BULLET_PREFIX_RE = re.compile(r'^[-\s*•]+')
+
+
 class AlgorithmicPipeline:
     """Ultra-fast, zero-LLM extractor optimized for low-end edge hardware (< 20MB RAM)."""
 
@@ -86,10 +91,14 @@ class AlgorithmicPipeline:
                 r"\b(voy a|compilar|crear|asegurar)\b"
             ]
         }
+        self._compiled_triggers: Dict[str, List[re.Pattern[str]]] = {
+            lang: [re.compile(t, re.IGNORECASE) for t in patterns]
+            for lang, patterns in self.action_triggers.items()
+        }
 
     def tokenize(self, text: str, lang: str = "en") -> List[str]:
         """Tokenize text into lowercase words, filtering language stopwords."""
-        words = re.findall(r'\b[a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰäöüßñÑáéíóúÁÉÍÓÚ]+\b', text.lower())
+        words = _TOKEN_RE.findall(text.lower())
         stops = self.stopwords.get(lang, self.stopwords["en"])
         return [w for w in words if w not in stops and len(w) > 2]
 
@@ -111,37 +120,56 @@ class AlgorithmicPipeline:
 
     def extract_sentences(self, text: str) -> List[str]:
         """Split text into clean, non-trivial sentences."""
-        raw_sentences = re.split(r'(?<=[.!?])\s+', text.strip())
+        raw_sentences = _SENTENCE_SPLIT_RE.split(text.strip())
         return [s.strip() for s in raw_sentences if len(s.strip()) > 10]
 
-    def extract_action_items(self, text: str, lang: str = "en") -> List[str]:
+    def extract_action_items(
+        self,
+        text: str,
+        lang: str = "en",
+        sentences: Optional[List[str]] = None,
+    ) -> List[str]:
         """Extract sentences matching explicit action item modal patterns."""
-        sentences = self.extract_sentences(text)
-        triggers = self.action_triggers.get(lang, self.action_triggers["en"])
-        compiled = [re.compile(t, re.IGNORECASE) for t in triggers]
+        sents = sentences if sentences is not None else self.extract_sentences(text)
+        compiled = self._compiled_triggers.get(lang)
+        if compiled is None:
+            if lang in self.action_triggers:
+                compiled = [re.compile(t, re.IGNORECASE) for t in self.action_triggers[lang]]
+                self._compiled_triggers[lang] = compiled
+            else:
+                compiled = self._compiled_triggers["en"]
 
         actions: List[str] = []
-        for s in sentences:
-            hit_count = sum(1 for c in compiled if c.search(s))
-            if hit_count >= 1:
-                cleaned = re.sub(r'^[-\s*•]+', '', s).strip()
+        for s in sents:
+            if any(c.search(s) for c in compiled):
+                cleaned = _BULLET_PREFIX_RE.sub('', s).strip()
                 actions.append(cleaned)
         return actions
 
-    def generate_mindmap_markdown(self, title: str, text: str, lang: str = "en") -> str:
+    def generate_mindmap_markdown(
+        self,
+        title: str,
+        text: str,
+        lang: str = "en",
+        sentences: Optional[List[str]] = None,
+        keywords: Optional[List[str]] = None,
+        action_items: Optional[List[str]] = None,
+    ) -> str:
         """Generates standard Markmap-compatible Markdown outline."""
-        sentences = self.extract_sentences(text)
-        keywords = self.extract_keywords(text, lang, top_n=4)
-        action_items = self.extract_action_items(text, lang)
+        sents = sentences if sentences is not None else self.extract_sentences(text)
+        kws = keywords[:4] if keywords is not None else self.extract_keywords(text, lang, top_n=4)
+        acts = action_items if action_items is not None else self.extract_action_items(text, lang, sentences=sents)
+        sentences_lower = [s.lower() for s in sents]
 
         lines = [f"# {title}"]
 
         # Branch 1: Core Concepts
         lines.append("## Főbb Témák (Core Themes)" if lang == "hu" else "## Core Themes")
-        for kw in keywords[:3]:
+        for kw in kws[:3]:
+            kw_first = kw.split()[0].lower()
             context_snippet = ""
-            for s in sentences:
-                if kw.split()[0].lower() in s.lower() and len(s) < 120:
+            for s, s_low in zip(sents, sentences_lower):
+                if kw_first in s_low and len(s) < 120:
                     context_snippet = s.replace('\n', ' ')
                     break
             if context_snippet:
@@ -151,16 +179,16 @@ class AlgorithmicPipeline:
                 lines.append(f"- {kw.capitalize()}")
 
         # Branch 2: Commitments & Action Items
-        if action_items:
+        if acts:
             lines.append("## Teendők és Határidők (Action Items)" if lang == "hu" else "## Action Items")
-            for act in action_items[:4]:
+            for act in acts[:4]:
                 lines.append(f"- {act}")
 
         # Branch 3: Reflection / Open Points
         lines.append("## Megjegyzések (Notes)" if lang == "hu" else "## Context & Decisions")
-        if len(sentences) >= 2:
-            lines.append(f"- {sentences[0]}")
-            lines.append(f"- {sentences[-1]}")
+        if len(sents) >= 2:
+            lines.append(f"- {sents[0]}")
+            lines.append(f"- {sents[-1]}")
 
         return "\n".join(lines)
 
@@ -179,9 +207,17 @@ class AlgorithmicPipeline:
         lang = sample["language"]
         title = sample["title"]
 
-        actions = self.extract_action_items(transcript, lang)
-        mindmap_md = self.generate_mindmap_markdown(title, transcript, lang)
+        sentences = self.extract_sentences(transcript)
+        actions = self.extract_action_items(transcript, lang, sentences=sentences)
         keywords = self.extract_keywords(transcript, lang)
+        mindmap_md = self.generate_mindmap_markdown(
+            title,
+            transcript,
+            lang,
+            sentences=sentences,
+            keywords=keywords,
+            action_items=actions,
+        )
 
         t_end = time.perf_counter()
 
@@ -218,12 +254,22 @@ class AlgorithmicPipeline:
         }
 
 
+_DEFAULT_PIPELINE = AlgorithmicPipeline()
+
+
 def extract_summary(transcript: str, lang: str = "en", title: str = "Reflection") -> Dict[str, Any]:
     """Convenience helper to extract mindmap, actions, and keywords in one call."""
-    pipeline = AlgorithmicPipeline()
-    actions = pipeline.extract_action_items(transcript, lang)
-    keywords = pipeline.extract_keywords(transcript, lang)
-    mindmap = pipeline.generate_mindmap_markdown(title, transcript, lang)
+    sentences = _DEFAULT_PIPELINE.extract_sentences(transcript)
+    actions = _DEFAULT_PIPELINE.extract_action_items(transcript, lang, sentences=sentences)
+    keywords = _DEFAULT_PIPELINE.extract_keywords(transcript, lang)
+    mindmap = _DEFAULT_PIPELINE.generate_mindmap_markdown(
+        title,
+        transcript,
+        lang,
+        sentences=sentences,
+        keywords=keywords,
+        action_items=actions,
+    )
     return {
         "title": title,
         "language": lang,
